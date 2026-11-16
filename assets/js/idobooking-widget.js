@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  var minimumStayNights = 2;
+  // IdoBooking applies the minimum stay for the selected dates.
+  var minimumStayNights = 1;
 
   var languageIds = {
     pl: 1,
@@ -17,61 +18,61 @@
     1: {
       formLabel: 'Szybkie sprawdzanie dostępności',
       arrival: 'Przyjazd',
-      departure: 'Wyjazd (min. 2 noce)',
+      departure: 'Wyjazd',
       apartment: 'Apartament',
       allApartments: 'Wszystkie apartamenty',
       guests: 'Goście',
       button: 'Sprawdź dostępność',
       loading: 'Ładowanie bezpiecznego kalendarza…',
-      invalid: 'Minimalny pobyt to 2 noce. Wybierz późniejszą datę wyjazdu.',
+      invalid: 'Data wyjazdu musi być późniejsza niż data przyjazdu.',
       ready: 'Terminy zostały przekazane do kalendarza poniżej.'
     },
     2: {
       formLabel: 'Quick availability search',
       arrival: 'Arrival',
-      departure: 'Departure (min. 2 nights)',
+      departure: 'Departure',
       apartment: 'Apartment',
       allApartments: 'All apartments',
       guests: 'Guests',
       button: 'Check availability',
       loading: 'Loading the secure booking calendar…',
-      invalid: 'The minimum stay is 2 nights. Choose a later departure date.',
+      invalid: 'Check-out must be after check-in.',
       ready: 'Your dates have been sent to the booking calendar below.'
     },
     3: {
       formLabel: 'Schnelle Verfügbarkeitssuche',
       arrival: 'Anreise',
-      departure: 'Abreise (mind. 2 Nächte)',
+      departure: 'Abreise',
       apartment: 'Apartment',
       allApartments: 'Alle Apartments',
       guests: 'Gäste',
       button: 'Verfügbarkeit prüfen',
       loading: 'Der sichere Buchungskalender wird geladen…',
-      invalid: 'Der Mindestaufenthalt beträgt 2 Nächte. Wählen Sie ein späteres Abreisedatum.',
+      invalid: 'Das Abreisedatum muss nach dem Anreisedatum liegen.',
       ready: 'Ihre Termine wurden an den Buchungskalender unten übergeben.'
     },
     37: {
       formLabel: 'Rychlé ověření dostupnosti',
       arrival: 'Příjezd',
-      departure: 'Odjezd (min. 2 noci)',
+      departure: 'Odjezd',
       apartment: 'Apartmán',
       allApartments: 'Všechny apartmány',
       guests: 'Hosté',
       button: 'Ověřit dostupnost',
       loading: 'Načítá se zabezpečený rezervační kalendář…',
-      invalid: 'Minimální délka pobytu jsou 2 noci. Zvolte pozdější datum odjezdu.',
+      invalid: 'Datum odjezdu musí být po datu příjezdu.',
       ready: 'Termín byl předán do rezervačního kalendáře níže.'
     },
     171: {
       formLabel: 'Швидка перевірка наявності',
       arrival: 'Заїзд',
-      departure: 'Виїзд (мін. 2 ночі)',
+      departure: 'Виїзд',
       apartment: 'Апартаменти',
       allApartments: 'Усі апартаменти',
       guests: 'Гості',
       button: 'Перевірити наявність',
       loading: 'Завантажується безпечний календар бронювання…',
-      invalid: 'Мінімальний термін проживання — 2 ночі. Виберіть пізнішу дату виїзду.',
+      invalid: 'Дата виїзду має бути пізнішою за дату заїзду.',
       ready: 'Дати передано до календаря бронювання нижче.'
     }
   };
@@ -199,7 +200,7 @@
     }
 
     arrival.addEventListener('change', function () {
-      var minimumDeparture = addDays(arrival.value, minimumStayNights);
+      var minimumDeparture = addDays(arrival.value || arrival.min, minimumStayNights);
       departure.min = minimumDeparture;
       if (!departure.value || departure.value < minimumDeparture) {
         departure.value = minimumDeparture;
