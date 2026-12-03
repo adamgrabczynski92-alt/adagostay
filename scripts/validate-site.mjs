@@ -111,7 +111,7 @@ for (const file of htmlFiles) {
     try { JSON.parse(match[1]); } catch (error) { errors.push(`${label}: invalid JSON-LD (${error.message})`); }
   }
 
-  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
+  const ids = [...html.matchAll(/\sid=["']([^"']+)["']/gi)].map(match => match[1]);
   const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
   if (duplicates.length) errors.push(`${label}: duplicate IDs: ${duplicates.join(', ')}`);
 
@@ -138,6 +138,23 @@ for (const [url, page] of pages) {
   const htmlLanguage = page.html.match(/<html\b[^>]*\blang=["']([^"']+)["']/i)?.[1]?.toLowerCase().split('-')[0] || '';
   if (htmlLanguage && !page.alternates.some(alternate => alternate.language === htmlLanguage && alternate.href === url)) {
     errors.push(`${relative(page.file)}: hreflang cluster is missing its ${htmlLanguage} self-reference`);
+  }
+  const switcher = page.html.match(/<div\b[^>]*\bclass=["'][^"']*\blang-switch\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1];
+  if (!switcher) {
+    errors.push(relative(page.file) + ': missing language switcher');
+  } else {
+    const actual = new Map();
+    for (const [, attrs, rawLabel] of switcher.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+      const label = rawLabel.replace(/<[^>]+>/g, '').trim().toLowerCase();
+      const language = {cz: 'cs', ua: 'uk'}[label] || label;
+      if (!['pl', 'en', 'de', 'cs', 'uk'].includes(language)) continue;
+      actual.set(language, new URL(attribute(attrs, 'href'), url).href);
+    }
+    for (const alternate of page.alternates.filter(item => item.language !== 'x-default')) {
+      if (actual.get(alternate.language) !== alternate.href) {
+        errors.push(relative(page.file) + ': language switcher target differs from hreflang ' + alternate.language);
+      }
+    }
   }
   for (const alternate of page.alternates) {
     if (!alternate.href.startsWith(`${domain}/`)) {

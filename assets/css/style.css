@@ -2984,3 +2984,126 @@ html:is([lang^="uk"],[lang^="ua"]) .ultra-gallery-showcase button:first-child::a
   .idobooking-quick-fields{grid-template-columns:1fr}
   .idobooking-quick-field{grid-column:1/-1}
 }
+
+.lead-enquiry { margin-block: 0.75rem; border-block-start: 1px solid currentColor; }
+.lead-enquiry > summary { cursor: pointer; padding: 0.75rem 0; font-weight: 700; }
+.lead-enquiry > form { margin: 0.25rem 0 1.25rem; }
+.lead-enquiry label { font-size: 0.9375rem; color: inherit; }
+.lead-enquiry .form-consent, .lead-capacity-hint { font-size: 0.875rem; }
+.lead-enquiry input, .lead-enquiry select, .lead-enquiry textarea { min-width: 0; width: 100%; }
+.lead-business-link { margin-block-start: 1rem; text-decoration: underline; }
+#enquiry { scroll-margin-block-start: 7rem; }
+.booking-grid .lead-needs { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
+.booking-grid .lead-needs legend { margin-bottom: 0.4rem; }
+.booking-grid .lead-needs label { display: flex; align-items: center; gap: 0.65rem; min-height: 2.75rem; margin: 0; }
+.booking-grid .lead-needs input[type="checkbox"] { width: 1.1rem; height: 1.1rem; min-height: 0; margin: 0; }
+
+
+/* Give dates and property names room in the booking card. */
+@media (min-width: 421px) {
+  .conversion-home-search .idobooking-quick-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.conversion-home-search .idobooking-quick-field > span {
+  font-size: .875rem;
+  letter-spacing: .035em;
+}
+.conversion-home-search .idobooking-quick-field :is(input, select) {
+  font-size: 1rem;
+}
+
+/* The caption describes the room; the lightbox provides the photo counter. */
+[data-adago-gallery].ultra-gallery-showcase button[data-gallery-caption]::after,
+html[lang] [data-adago-gallery].ultra-gallery-showcase button[data-gallery-caption]:first-child::after {
+  content: attr(data-gallery-caption);
+  font-size: clamp(1rem, 2.2vw, 1.4rem);
+  line-height: 1.25;
+}
+
+@media (max-width: 780px) {
+  .mobile-cta-bar,
+  .page-home .mobile-cta-bar {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: 6px;
+    padding: 6px;
+  }
+  .mobile-cta-bar a,
+  .page-home .mobile-cta-bar a {
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.2;
+    padding: 8px;
+  }
+
+  .adago-consent {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  body:has(.mobile-cta-bar) .adago-consent {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .adago-consent__copy strong { margin-bottom: 0; font-size: 1rem; }
+  .adago-consent__copy p { font-size: .875rem; line-height: 1.35; }
+  .adago-consent__actions { gap: 8px; }
+  .adago-consent button {
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: .875rem;
+    color: #231a13;
+    border-color: #806544;
+    background: #fffaf2;
+  }
+  .adago-consent button.is-primary {
+    color: #231a13;
+    border-color: #806544;
+    background: #fffaf2;
+  }
+
+  .page-apartment .ultra-apartment-hero {
+    min-height: 0;
+    padding: 0 0 26px;
+  }
+  .page-apartment .ultra-apartment-hero::before { display: none; }
+  .page-apartment .apartment-hero-picture {
+    display: block;
+    height: clamp(240px, 71vw, 390px);
+  }
+  .page-apartment .apartment-hero-picture .hero-img {
+    position: static;
+    width: 100%;
+    height: 100%;
+    object-position: center 52%;
+  }
+  .page-apartment .ultra-apartment-hero > .container {
+    display: block;
+    width: min(660px, calc(100% - 28px));
+  }
+  .page-apartment .ultra-apartment-panel {
+    margin: -20px 0 0;
+    padding: clamp(17px, 4.5vw, 28px);
+    border-radius: 22px;
+    background: #19130f;
+  }
+  .page-apartment .ultra-apartment-panel h1 {
+    font-size: clamp(2.2rem, 8vw, 3.65rem);
+    line-height: 1.02;
+  }
+  .page-apartment .ultra-apartment-panel .place {
+    margin: 8px 0 12px;
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .info-card { min-width: 0; }
+
+  main h1,
+  main h2,
+  main h3 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}

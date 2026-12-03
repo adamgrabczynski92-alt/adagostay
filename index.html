@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="pl">
 <head>
 <meta charset="utf-8">
@@ -8,10 +9,10 @@
 <link href="/assets/img/logo.svg" rel="icon" type="image/svg+xml">
 <link href="/manifest.webmanifest" rel="manifest">
 <meta content="#080604" name="theme-color">
-<link href="/assets/css/style.min.css?v=20260906-21" rel="stylesheet">
-<script defer src="/assets/js/site.js?v=20261116-1"></script>
+<link href="/assets/css/style.min.css?v=20261203-audit" rel="stylesheet"/>
+<script defer="" src="/assets/js/site.js?v=20261203-audit"></script>
 <link crossorigin="" href="https://client60336.idobooking.com" rel="preconnect">
-<script defer src="/assets/js/idobooking-widget.js?v=20261116-1"></script>
+<script defer="" src="/assets/js/idobooking-widget.js?v=20261203-audit"></script>
 <link href="https://adagostay.pl/" rel="canonical">
 <link href="https://adagostay.pl/" hreflang="pl" rel="alternate">
 <link href="https://adagostay.pl/en/" hreflang="en" rel="alternate">
@@ -39,7 +40,7 @@
 <button aria-controls="site-nav" aria-expanded="false" aria-label="Menu" class="mobile-toggle">☰</button>
 <nav class="nav" id="site-nav">
 <a href="/">Start</a><a href="/#apartments">Apartamenty</a><a href="/pl/opinie/">Opinie</a><a href="/pl/dla-firm/">Dla firm</a><a href="/pl/blog/">Poradniki</a><a href="/#faq">FAQ</a><a href="/pl/kontakt/">Kontakt</a><a class="cta" href="/#availability-search">Sprawdź cenę i dostępność</a>
-<div class="lang-switch"><a class="active" aria-current="page" href="/">PL</a><a href="/en/">EN</a><a href="/de/">DE</a><a href="/cz/">CZ</a><a href="/ua/">UA</a></div>
+<div aria-label="Dostępne wersje językowe tej strony" class="lang-switch" role="group" title="Dostępne wersje językowe tej strony"><a aria-current="page" class="active" href="/" hreflang="pl">PL</a><a href="/en/" hreflang="en">EN</a><a href="/de/" hreflang="de">DE</a><a href="/cz/" hreflang="cs">CZ</a><a href="/ua/" hreflang="uk">UA</a></div>
 </nav>
 </div>
 </header>
@@ -49,39 +50,27 @@
 <div class="container">
 <div class="conversion-home-copy">
 <span class="conversion-home-eyebrow">Apartamenty boutique · Dolny Śląsk</span>
-<h1>Pobyt z klimatem. <span>Rezerwuj bezpośrednio.</span></h1>
-<p class="conversion-home-lead"><strong>Apartamenty w Szczawnie-Zdroju i Wałbrzychu.</strong> Oaza, Antracyt i Gold — trzy dopracowane wnętrza. Zobacz prawdziwe zdjęcia, wybierz termin i zarezerwuj bez prowizji.</p>
+<h1>Butikowe apartamenty w Szczawnie-Zdroju i Wałbrzychu</h1>
+<p class="conversion-home-lead">Oaza dla pary lub rodziny, kameralny Antracyt dla dwojga i Gold z osobną sypialnią. Wybierz daty, sprawdź cenę całego pobytu i zarezerwuj u gospodarza.</p>
 <div class="conversion-home-actions">
 <a class="conversion-home-primary" href="#availability-search">Sprawdź cenę i dostępność</a>
 <a class="conversion-home-secondary" href="https://wa.me/48786207695">Napisz na WhatsApp</a>
 </div>
-<div class="conversion-home-proof" id="opinie"><span class="conversion-home-stars">★★★★★</span><strong>4,9 Google</strong><span>9,6 Booking</span><span>Self check-in 24/7</span></div>
+<div class="conversion-home-proof" id="opinie"><span>Samodzielne zameldowanie</span><span>Faktura VAT</span><span>Kontakt z gospodarzem</span></div>
 </div>
 <aside aria-label="Wyszukiwarka rezerwacji" class="conversion-home-search" id="availability-search">
 <span class="conversion-home-search-kicker">Rezerwacja bez pośredników</span>
 <h2>Sprawdź wolny termin</h2>
-<p>Wybierz daty i liczbę gości. Zobaczysz aktualną dostępność apartamentów oraz cenę.</p>
-<div class="idobooking-widget-shell"><div class="iai-search"></div></div>
-<p class="idobooking-widget-status" data-idobooking-status>Ładowanie wyszukiwarki rezerwacji…</p>
-<a class="idobooking-external-cta idobooking-direct-cta" data-idobooking-direct href="https://client60336.idobooking.com/book-now/booking/defaultchoice/currency/0/language/1?transparentbackground=1&amp;from_own_button=1" rel="noopener noreferrer" target="_blank">Otwórz bezpieczną rezerwację w pełnym oknie</a>
-<noscript><p class="idobooking-widget-fallback">Włącz JavaScript albo <a href="https://client60336.idobooking.com/book-now/booking/defaultchoice/currency/0/language/1?transparentbackground=1&amp;from_own_button=1" rel="noopener noreferrer" target="_blank">otwórz system rezerwacji w nowej karcie</a>.</p></noscript>
+<p>Wybierz termin i liczbę osób. Cenę całego pobytu zobaczysz w systemie rezerwacji Adago Stay obsługiwanym przez IdoBooking.</p>
+<div class="idobooking-widget-shell" id="booking-widget">
+<div data-booking-enhanced hidden><form class="idobooking-quick-form" action="https://client60336.idobooking.com/book-now/booking/defaultchoice/currency/0/language/1" method="get" aria-label="Pokaż ceny za pobyt"><div class="idobooking-quick-fields"><label class="idobooking-quick-field"><span>Data przyjazdu</span><input required name="arrival" type="date"></label><label class="idobooking-quick-field"><span>Data wyjazdu</span><input required name="departure" type="date"></label><label class="idobooking-quick-field"><span>Apartament</span><select name="apartment" aria-describedby="booking-capacity"><option value="">Dowolny apartament</option><option value="oaza" data-object-id="10">Oaza — Szczawno-Zdrój</option><option value="antracyt" data-object-id="11">Antracyt — Szczawno-Zdrój</option><option value="gold" data-object-id="12">Gold — Wałbrzych</option></select></label><label class="idobooking-quick-field"><span>Goście łącznie</span><select name="guests"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label></div>
+<p class="idobooking-widget-status is-error" id="booking-capacity" role="status" hidden>Antracyt mieści maksymalnie 2 osoby. Dla tej grupy wybierz Oazę lub Gold.</p>
+<button type="submit" class="idobooking-quick-submit">Pokaż ceny za pobyt</button></form></div>
+<div data-booking-fallback><a class="idobooking-external-cta" href="https://client60336.idobooking.com/book-now/booking/defaultchoice/currency/0/language/1?from_own_button=1">Otwórz kalendarz IdoBooking</a><p class="idobooking-widget-fallback">Termin i liczbę gości możesz wybrać w kalendarzu. Pytania? Zadzwoń: <a href="tel:+48786207695">+48 786 207 695</a></p></div>
+</div>
+<p class="idobooking-widget-fallback" data-booking-terms>Pełna przedpłata. Taryfa bezzwrotna. <a href="/pl/rezerwacja-i-anulacja/"><u>Warunki rezerwacji i zmiany terminu</u></a>.</p>
 </aside>
 </div>
-</section>
-<section aria-label="Rezerwacja online" class="ultra-booking-strip idobooking-engine-section" hidden id="booking-widget">
-<div class="idobooking-engine-heading">
-<span class="booking-kicker">Rezerwacja bezpośrednia</span>
-<h2>Twój pobyt. <em>Twój wybór.</em></h2>
-<p class="idobooking-widget-lead">Wybierz termin i apartament, sprawdź cenę, podaj dane gości i opłać rezerwację online.</p>
-<div aria-label="Kolejność apartamentów" class="booking-apartment-order"><span><b>01</b> Oaza</span><span><b>02</b> Antracyt</span><span><b>03</b> Gold</span></div>
-<a class="idobooking-external-cta" href="https://client60336.idobooking.com/book-now/booking/defaultchoice/currency/0/language/1?transparentbackground=1&amp;from_own_button=1" rel="noopener noreferrer" target="_blank">Kalendarz się nie wyświetla? Otwórz rezerwację w nowej karcie</a>
-</div>
-<div class="idobooking-engine-card">
-<iframe allow="payment *" class="idobooking-engine-frame" data-src="https://client60336.idobooking.com/book-now/booking/defaultchoice/currency/0/language/1?transparentbackground=1&amp;from_own_button=1" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Rezerwacja online Adago Stay po polsku"></iframe>
-</div>
-<div aria-label="Korzyści rezerwacji bezpośredniej" class="booking-trust-row"><span>Bez prowizji</span><span>Bezpieczna płatność</span><span>Natychmiastowe potwierdzenie</span></div>
-<p class="idobooking-engine-fallback">Jeśli Twoja przeglądarka blokuje zewnętrzne pliki cookies lub nie wyświetli modułu, <a href="https://client60336.idobooking.com/book-now/booking/defaultchoice/currency/0/language/1?transparentbackground=1&amp;from_own_button=1" rel="noopener noreferrer" target="_blank">otwórz bezpieczny system rezerwacji w nowej karcie</a>.</p>
-<noscript><p class="idobooking-widget-fallback">Aby skorzystać z rezerwacji online, włącz JavaScript. Możesz też zadzwonić pod <a href="tel:+48786207695">+48 786 207 695</a> lub napisać przez <a href="https://wa.me/48786207695">WhatsApp</a>.</p></noscript>
 </section>
 <section class="ultra-section" id="apartments">
 <div class="container">
@@ -95,15 +84,15 @@
 <div class="ultra-apartment-grid">
 <article class="ultra-apartment-card">
 <img alt="Oaza – apartament w Szczawnie-Zdroju" height="1480" src="/assets/img/oaza/1-v18.webp" srcset="/assets/img/oaza/1-v18-640.webp 640w, /assets/img/oaza/1-v18.webp 1063w" sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 33vw" width="1063" decoding="async" loading="lazy">
-<div class="ultra-card-content"><span class="ultra-card-location">Szczawno-Zdrój</span><h3>Oaza</h3><p>Spokój, relaks i uzdrowiskowy klimat.</p><a class="ultra-card-link" href="/pl/apartament/oaza/">Zobacz apartament →</a></div>
+<div class="ultra-card-content"><span class="ultra-card-location">Szczawno-Zdrój</span><h3>Oaza</h3><p>Sypialnia, aneks kuchenny i parking w Szczawnie-Zdroju. Dla pary lub rodziny do 4 osób.</p><a class="ultra-card-link" href="/pl/apartament/oaza/">Zobacz apartament →</a></div>
 </article>
 <article class="ultra-apartment-card">
 <img alt="Antracyt – apartament w Szczawnie-Zdroju" height="1507" src="/assets/img/antracyt/1-v18.webp" srcset="/assets/img/antracyt/1-v18-640.webp 640w, /assets/img/antracyt/1-v18.webp 1044w" sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 33vw" width="1044" decoding="async" loading="lazy">
-<div class="ultra-card-content"><span class="ultra-card-location">Szczawno-Zdrój</span><h3>Antracyt</h3><p>Nowoczesność, design i komfort.</p><a class="ultra-card-link" href="/pl/apartament/antracyt/">Zobacz apartament →</a></div>
+<div class="ultra-card-content"><span class="ultra-card-location">Szczawno-Zdrój</span><h3>Antracyt</h3><p>Weekend we dwoje w Szczawnie-Zdroju? W Antracycie czekają aneks kuchenny, parking i samodzielne zameldowanie.</p><a class="ultra-card-link" href="/pl/apartament/antracyt/">Zobacz apartament →</a></div>
 </article>
 <article class="ultra-apartment-card">
 <img alt="Gold – apartament w Wałbrzychu" height="1537" src="/assets/img/gold/4-v18.webp" srcset="/assets/img/gold/4-v18-640.webp 640w, /assets/img/gold/4-v18.webp 1023w" sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 33vw" width="1023" decoding="async" loading="lazy">
-<div class="ultra-card-content"><span class="ultra-card-location">Wałbrzych</span><h3>Gold</h3><p>Klasa, światło i wygoda.</p><a class="ultra-card-link" href="/pl/apartament/gold/">Zobacz apartament →</a></div>
+<div class="ultra-card-content"><span class="ultra-card-location">Wałbrzych</span><h3>Gold</h3><p>Osobna sypialnia i salon z aneksem w Wałbrzychu. Do 4 osób na pobyt rodzinny lub delegację.</p><a class="ultra-card-link" href="/pl/apartament/gold/">Zobacz apartament →</a></div>
 </article>
 </div>
 </div>
@@ -114,53 +103,50 @@
 <div class="reviews-premium-copy">
 <span class="ultra-eyebrow">Opinie gości</span>
 <h2 class="ultra-section-title">Co mówią o pobycie?</h2>
-<p>Wybrane, skrócone wypowiedzi opublikowane w Google i Booking. Źródło każdej opinii jest oznaczone; Adago Stay nie prowadzi własnej weryfikacji autorów.</p>
+<p>Pokazujemy wybrane opinie z Google i Booking w skrócie. Źródło podajemy przy każdej wypowiedzi. Adago Stay nie weryfikuje samodzielnie pobytów autorów.</p>
 </div>
-<div aria-label="Oceny Adago Stay" class="reviews-score-pills" role="group">
-<div class="review-score-pill"><strong>4,9</strong><span>Google</span><small>średnia ocena</small></div>
-<div class="review-score-pill"><strong>9,6</strong><span>Booking</span><small>średnia ocena</small></div>
-</div>
+
 </div>
 <div class="guest-reviews-carousel public-review-carousel" data-interval="9000" data-review-carousel="">
 <div aria-label="Wybrane publiczne opinie gości" class="guest-reviews-grid" role="region"><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Google</span></div>
-<p>„Spokojna część Szczawna-Zdroju, niedaleko centrum, a sam apartament jest bardzo dobrze wyposażony.”</p>
+<div class="guest-review-top"><span class="guest-source">Google · W skrócie</span></div>
+<p>Spokojna część Szczawna-Zdroju, niedaleko centrum, a sam apartament jest bardzo dobrze wyposażony.</p>
 <div class="guest-review-author"><strong>Maciej Rogut</strong><span>Google • Adago Stay</span></div>
 </article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Google</span></div>
-<p>„Piękne miejsce z wyjątkowym klimatem. Gospodarz jest serdeczny, pomocny i naprawdę dba o komfort gości.”</p>
+<div class="guest-review-top"><span class="guest-source">Google · W skrócie</span></div>
+<p>Piękne miejsce z wyjątkowym klimatem. Gospodarz jest serdeczny, pomocny i naprawdę dba o komfort gości.</p>
 <div class="guest-review-author"><strong>Weronika Nieczyporowska</strong><span>Google • Adago Stay</span></div>
-</article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Booking</span></div>
-<p>„Bezpłatny parking przy budynku, ekspres do kawy, duża czystość i ciekawe, klimatyczne wnętrze.”</p>
+</article><article class="guest-review-card premium-review-card" id="review-oaza">
+<div class="guest-review-top"><span class="guest-source">Booking · W skrócie</span></div>
+<p>Bezpłatny parking przy budynku, ekspres do kawy, duża czystość i ciekawe, klimatyczne wnętrze.</p>
 <div class="guest-review-author"><strong>Beata</strong><span>Booking • Oaza • marzec 2026</span></div>
 </article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Booking</span></div>
-<p>„Apartament był bardzo dobrze wyposażony — wszystko, czego potrzebowaliśmy, znajdowało się na miejscu.”</p>
+<div class="guest-review-top"><span class="guest-source">Booking · W skrócie</span></div>
+<p>Apartament był bardzo dobrze wyposażony — wszystko, czego potrzebowaliśmy, znajdowało się na miejscu.</p>
 <div class="guest-review-author"><strong>Iwona</strong><span>Booking • Oaza • sierpień 2025</span></div>
 </article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Booking</span></div>
-<p>„Bardzo dobry kontakt od przyjazdu, komfort jak w domu i dogodna lokalizacja blisko potrzebnych miejsc.”</p>
+<div class="guest-review-top"><span class="guest-source">Booking · W skrócie</span></div>
+<p>Bardzo dobry kontakt od przyjazdu, komfort jak w domu i dogodna lokalizacja blisko potrzebnych miejsc.</p>
 <div class="guest-review-author"><strong>Dumza</strong><span>Booking • Oaza • sierpień 2025</span></div>
 </article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Booking</span></div>
-<p>„Zadbany i czysty apartament, świeża pościel, ładny wystrój oraz cicha i spokojna okolica.”</p>
+<div class="guest-review-top"><span class="guest-source">Booking · W skrócie</span></div>
+<p>Zadbany i czysty apartament, świeża pościel, ładny wystrój oraz cicha i spokojna okolica.</p>
 <div class="guest-review-author"><strong>Klaudia</strong><span>Booking • Oaza • lipiec 2025</span></div>
 </article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Booking</span></div>
-<p>„Świetna baza w pobliżu Zamku Książ i atrakcji regionu. Gustowne wnętrze, czystość i prywatny parking.”</p>
+<div class="guest-review-top"><span class="guest-source">Booking · W skrócie</span></div>
+<p>Świetna baza w pobliżu Zamku Książ i atrakcji regionu. Gustowne wnętrze, czystość i prywatny parking.</p>
 <div class="guest-review-author"><strong>Zbigniew</strong><span>Booking • Oaza • czerwiec 2025</span></div>
 </article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Booking</span></div>
-<p>„Ciekawy wystrój, wygodny pobyt dla pary i bardzo dobra komunikacja z obsługą.”</p>
+<div class="guest-review-top"><span class="guest-source">Booking · W skrócie</span></div>
+<p>Ciekawy wystrój, wygodny pobyt dla pary i bardzo dobra komunikacja z obsługą.</p>
 <div class="guest-review-author"><strong>Kamila</strong><span>Booking • Oaza • czerwiec 2025</span></div>
-</article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Booking</span></div>
-<p>„Bardzo ładne i wyjątkowo czyste miejsce, wyposażone we wszystko, co potrzebne podczas pobytu.”</p>
+</article><article class="guest-review-card premium-review-card" id="review-antracyt">
+<div class="guest-review-top"><span class="guest-source">Booking · W skrócie</span></div>
+<p>Bardzo ładne i wyjątkowo czyste miejsce, wyposażone we wszystko, co potrzebne podczas pobytu.</p>
 <div class="guest-review-author"><strong>Ludwiński</strong><span>Booking • Antracyt</span></div>
-</article><article class="guest-review-card premium-review-card">
-<div class="guest-review-top"><span aria-hidden="true" class="guest-review-mark">“</span><span class="guest-source">Booking</span></div>
-<p>„Korzystna lokalizacja, gustowne urządzenie, bardzo wysoki poziom czystości oraz dobre wyposażenie kuchni.”</p>
+</article><article class="guest-review-card premium-review-card" id="review-gold">
+<div class="guest-review-top"><span class="guest-source">Booking · W skrócie</span></div>
+<p>Korzystna lokalizacja, gustowne urządzenie, bardzo wysoki poziom czystości oraz dobre wyposażenie kuchni.</p>
 <div class="guest-review-author"><strong>Witkowska</strong><span>Booking • Gold</span></div>
 </article></div>
 <div class="guest-carousel-controls">
@@ -188,7 +174,7 @@
 <span class="ultra-eyebrow">Lokalizacja</span>
 <h2 class="ultra-section-title">Szczawno-Zdrój i Wałbrzych jako baza pobytu</h2>
 <p>Spokojny klimat uzdrowiska, dobry dojazd do Wałbrzycha, Zamku Książ, Palmiarni i atrakcji Dolnego Śląska sprawiają, że to wygodna baza zarówno na weekend, jak i pobyt służbowy.</p>
-<div class="location-map-cta"><a class="ultra-btn ghost" href="https://www.google.com/maps?cid=9439642969662825551" rel="noopener noreferrer" target="_blank">Sprawdź lokalizację i dojazd <span aria-hidden="true">↗</span></a></div>
+<div class="location-map-cta ultra-actions"><a class="ultra-btn ghost" href="/pl/noclegi-szczawno-zdroj/">Apartamenty w Szczawnie-Zdroju</a><a class="ultra-btn ghost" href="/pl/noclegi-walbrzych/">Apartament Gold w Wałbrzychu</a><a class="ultra-btn ghost" href="/pl/kontakt/#apartment-directions">Dojazd do apartamentów</a></div>
 <div class="ultra-feature-row">
 <div class="ultra-feature"><strong>Park Zdrojowy</strong><span>spacery i odpoczynek</span></div>
 <div class="ultra-feature"><strong>Zamek Książ</strong><span>atrakcja regionu</span></div>
@@ -196,56 +182,38 @@
 <div class="ultra-feature"><strong>Dolny Śląsk</strong><span>weekend i zwiedzanie</span></div>
 </div>
 </div>
-<aside class="ultra-form-panel">
-<h3>Potrzebujesz pomocy?</h3>
-<p>Jeśli masz pytanie przed rezerwacją, potrzebujesz faktury VAT lub ustaleń dotyczących pobytu firmowego, wyślij wiadomość.</p>
-<form accept-charset="UTF-8" action="https://formsubmit.co/adagostay@gmail.com" class="ultra-form" data-alert-success="Dziękujemy! Odezwiemy się najszybciej, jak to możliwe." data-error-message="Nie udało się wysłać formularza automatycznie. Zadzwoń lub napisz na WhatsApp." data-form-type="contact" data-subject="Adago Stay enquiry" id="booking-form" method="POST">
-<input name="_template" type="hidden" value="table">
-<input name="_subject" type="hidden" value="Adago Stay enquiry">
-<input name="_captcha" type="hidden" value="false">
-<div aria-hidden="true" class="form-honeypot" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
-<label for="home-main-website-field">Nie wypełniaj tego pola</label>
-<input aria-hidden="true" autocomplete="off" id="home-main-website-field" name="_honey" tabindex="-1" type="text">
-</div>
-<div><label for="home-main-apartment">Apartament</label>
-<select id="home-main-apartment" name="apartment" required="">
-<option value="">Wybierz apartament</option>
-<option value="Oaza — Szczawno-Zdrój">Oaza — Szczawno-Zdrój</option>
-<option value="Antracyt — Szczawno-Zdrój">Antracyt — Szczawno-Zdrój</option>
-<option value="Gold — Wałbrzych">Gold — Wałbrzych</option>
-</select></div>
-<div class="two">
-<div><label for="home-main-checkin">Przyjazd</label><input id="home-main-checkin" name="check_in" required="" type="date"></div>
-<div><label for="home-main-checkout">Wyjazd</label><input id="home-main-checkout" name="check_out" required="" type="date"></div>
-</div>
-<div class="two">
-<div><label for="home-main-guests">Goście</label><select id="home-main-guests" name="guests"><option value="1">1 osoba</option><option selected value="2">2 osoby</option><option value="3">3 osoby</option><option value="4">4 osoby</option></select></div>
-<div><label for="home-main-email">E-mail</label><input id="home-main-email" name="email" placeholder="np. imie@domena.pl" required="" type="email" autocomplete="email"></div>
-</div>
-<div><label for="home-main-phone">Telefon (opcjonalnie)</label><input id="home-main-phone" name="phone" placeholder="+48 ..." type="tel" autocomplete="tel" inputmode="tel"></div>
-<div><label for="home-main-message">Wiadomość opcjonalna</label><textarea id="home-main-message" name="message" placeholder="Napisz, czy potrzebujesz faktury VAT, parkingu albo pobytu firmowego." rows="3"></textarea></div>
-<button class="ultra-btn" data-default="Wyślij zapytanie" data-loading="Wysyłanie..." type="submit">Wyślij zapytanie</button>
-<p class="form-consent">Wysyłając zapytanie, potwierdzasz zapoznanie się z <a href="/pl/polityka-prywatnosci/">Polityką prywatności</a>. Formularz jest zapytaniem o dostępność, a nie automatycznym potwierdzeniem rezerwacji. Cena i warunki zostaną potwierdzone osobno przed zawarciem umowy.</p>
-<div class="success-box" style="display:none" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">Dziękujemy! Odezwiemy się najszybciej, jak to możliwe.</div>
-</form>
-</aside>
+<aside class="ultra-form-panel"><h3 id="enquiry">Napisz do gospodarza</h3><p>Wybierz temat wiadomości. W sprawie delegacji i faktury możesz też poprosić o wycenę dla firmy.</p><details class="lead-enquiry" open=""><summary>Pytanie ogólne</summary>
+<form accept-charset="UTF-8" action="https://formsubmit.co/adagostay@gmail.com" class="ultra-form" data-error-message="Nie udało się wysłać wiadomości. Spróbuj ponownie lub skorzystaj z telefonu albo WhatsApp." data-form-type="general_question" data-subject="Adago Stay — Pytanie ogólne (pl)" id="general-form" method="POST">
+<input name="_template" type="hidden" value="table"/><input name="_subject" type="hidden" value="Adago Stay — Pytanie ogólne (pl)"/><input name="_captcha" type="hidden" value="false"/><input name="language" type="hidden" value="pl"/><input name="enquiry_type" type="hidden" value="general_question"/>
+<div aria-hidden="true" class="form-honeypot" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="ask-website">Pozostaw to pole puste</label><input autocomplete="off" id="ask-website" name="_honey" tabindex="-1" type="text"/></div>
+<div><label for="ask-email">Adres e-mail</label><input autocomplete="email" id="ask-email" name="email" required="" type="email"/></div><div><label for="ask-message">Wiadomość</label><textarea id="ask-message" name="message" required="" rows="3"></textarea></div>
+<button class="ultra-btn" data-loading="Wysyłanie…" type="submit">Wyślij zapytanie</button>
+<p class="form-consent">Zapytanie jest niezobowiązujące. Dostępność, cenę i warunki potwierdzimy w odpowiedzi. <a href="/pl/polityka-prywatnosci/">Polityka prywatności</a>.</p>
+<div aria-live="polite" class="success-box" role="status" style="display:none" tabindex="-1">Dziękujemy za wiadomość. Odpowiemy e-mailem.</div></form></details><details class="lead-enquiry"><summary>Zapytanie o termin</summary>
+<form accept-charset="UTF-8" action="https://formsubmit.co/adagostay@gmail.com" class="ultra-form" data-error-message="Nie udało się wysłać wiadomości. Spróbuj ponownie lub skorzystaj z telefonu albo WhatsApp." data-form-type="availability_inquiry" data-subject="Adago Stay — Zapytanie o termin (pl)" id="booking-form" method="POST">
+<input name="_template" type="hidden" value="table"/><input name="_subject" type="hidden" value="Adago Stay — Zapytanie o termin (pl)"/><input name="_captcha" type="hidden" value="false"/><input name="language" type="hidden" value="pl"/><input name="enquiry_type" type="hidden" value="availability_inquiry"/>
+<div aria-hidden="true" class="form-honeypot" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label for="stay-website">Pozostaw to pole puste</label><input autocomplete="off" id="stay-website" name="_honey" tabindex="-1" type="text"/></div>
+<div><label for="stay-apartment">Apartament</label><select id="stay-apartment" name="apartment"><option value="">Dowolny apartament</option><option>Oaza — Szczawno-Zdrój</option><option>Antracyt — Szczawno-Zdrój</option><option>Gold — Wałbrzych</option></select></div><div class="two"><div><label for="stay-check_in">Przyjazd</label><input id="stay-check_in" name="check_in" required="" type="date"/></div><div><label for="stay-check_out">Wyjazd</label><input id="stay-check_out" name="check_out" required="" type="date"/></div></div><div><label for="stay-guests">Liczba gości</label><select id="stay-guests" name="guests"><option value="1">1</option><option selected="" value="2">2</option><option value="3">3</option><option value="4">4</option></select></div><div><label for="stay-email">Adres e-mail</label><input autocomplete="email" id="stay-email" name="email" required="" type="email"/></div><div><label for="stay-phone">Telefon (opcjonalnie)</label><input autocomplete="tel" id="stay-phone" name="phone" type="tel"/></div><div><label for="stay-message">Dodatkowe informacje (opcjonalnie)</label><textarea id="stay-message" name="message" rows="3"></textarea></div>
+<button class="ultra-btn" data-loading="Wysyłanie…" type="submit">Wyślij zapytanie</button>
+<p class="form-consent">Zapytanie jest niezobowiązujące. Dostępność, cenę i warunki potwierdzimy w odpowiedzi. <a href="/pl/polityka-prywatnosci/">Polityka prywatności</a>.</p>
+<div aria-live="polite" class="success-box" role="status" style="display:none" tabindex="-1">Dziękujemy za wiadomość. Odpowiemy e-mailem.</div></form></details><p class="lead-business-link"><a href="/pl/dla-firm/#booking-form">Zapytaj o pobyt firmowy</a></p></aside>
 </div>
 </section>
 <section class="ultra-section light" id="faq">
 <div class="container">
 <span class="ultra-eyebrow">FAQ</span>
 <h2 class="ultra-section-title">Najczęstsze pytania</h2>
-<div class="ultra-feature-row">
+<div class="ultra-feature-row"><div class="ultra-info-panel"><h3>Kiedy płacę za pobyt i czy mogę zmienić termin?</h3><p>Pełną cenę pobytu opłacasz w terminie wskazanym przy rezerwacji. Rezerwacja jest bezzwrotna. Zmiana dat wymaga uzgodnienia z gospodarzem i zależy od dostępności. <a href="/pl/rezerwacja-i-anulacja/">Warunki rezerwacji i anulacji</a></p></div><div class="ultra-info-panel"><h3>Przy których apartamentach jest parking?</h3><p>Oaza i Antracyt mają parking. Jeśli wybierasz Gold i potrzebujesz miejsca, zapytaj gospodarza przed rezerwacją.</p></div><div class="ultra-info-panel"><h3>Jak ustalić godzinę przyjazdu?</h3><p>Godziny zameldowania sprawdź w ofercie wybranego apartamentu. Przy przyjeździe po północy uzgodnij odbiór kluczy z gospodarzem przed rezerwacją. Instrukcję otrzymasz po potwierdzeniu pobytu.</p></div><div class="ultra-info-panel"><h3>Czy pobierana jest kaucja?</h3><p>Wysokość ewentualnej kaucji jest ustalana indywidualnie przed pobytem. Przed rezerwacją możesz zapytać o kwotę i warunki zwrotu.</p></div>
 <div class="ultra-info-panel"><h3>Czy wystawiacie fakturę VAT?</h3><p>Tak, współpracujemy z firmami i osobami prywatnymi oraz wystawiamy faktury VAT.</p></div>
 <div class="ultra-info-panel"><h3>Czy rezerwacja jest bezpośrednia?</h3><p>Tak. Kontaktujesz się bezpośrednio z Adago Stay — bez prowizji i bez pośredników.</p></div>
-<div class="ultra-info-panel"><h3>Czy jest self check-in?</h3><p>Tak, szczegóły zameldowania przekazujemy po potwierdzeniu rezerwacji.</p></div>
+
 <div class="ultra-info-panel"><h3>Czy ceny są na stronie?</h3><p>Tak. Wybierz termin, liczbę osób i lokalizację w wyszukiwarce, aby zobaczyć aktualną dostępność i ceny.</p></div>
 <div class="ultra-info-panel optional-services-faq"><h3>Czy można zamówić pranie, suszenie lub dodatkowe ręczniki?</h3><p>Tak. Pranie i suszenie ubrań gościa oraz dodatkowe ręczniki ponad komplet przygotowany na pobyt są dostępne odpłatnie, po wcześniejszym uzgodnieniu. Cenę i termin realizacji potwierdzamy przed przyjęciem zlecenia.</p></div></div>
 </div>
 </section>
 </main>
 <a aria-label="Napisz na WhatsApp" class="floating-whatsapp" href="https://wa.me/48786207695">WhatsApp</a>
-<div class="mobile-cta-bar"><a class="premium-button ghost" href="https://wa.me/48786207695">WhatsApp</a><a class="premium-button" href="#availability-search">Sprawdź cenę i dostępność</a></div>
+<div class="mobile-cta-bar"><a class="premium-button ghost" href="https://wa.me/48786207695">WhatsApp</a><a class="premium-button" href="#availability-search">Sprawdź termin</a></div>
 <footer class="footer">
 <div class="container footer-grid">
 <div>
@@ -277,7 +245,7 @@
 </footer>
 <script defer src="/assets/js/reviews-carousel.js?v=20260906-21"></script>
 <script defer src="/assets/js/micro-animations.js"></script>
-<script defer src="/assets/js/sticky-cta.js?v=20260829-3"></script>
+<script defer="" src="/assets/js/sticky-cta.js?v=20261203-audit"></script>
 <script>
 document.addEventListener('scroll', function(){
   var h=document.querySelector('.header');

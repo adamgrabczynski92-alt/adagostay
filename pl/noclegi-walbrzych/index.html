@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="pl">
 <head>
 <meta charset="utf-8">
@@ -10,8 +11,8 @@
 <link href="/assets/img/logo.svg" rel="icon" type="image/svg+xml">
 <link href="/manifest.webmanifest" rel="manifest">
 <meta content="#171210" name="theme-color">
-<link href="/assets/css/style.min.css?v=20260906-21" rel="stylesheet">
-<script defer src="/assets/js/site.js?v=20261116-1">
+<link href="/assets/css/style.min.css?v=20261203-audit" rel="stylesheet"/>
+<script defer="" src="/assets/js/site.js?v=20261203-audit">
 </script>
 <link href="https://adagostay.pl/pl/noclegi-walbrzych/" rel="canonical">
 <meta content="index,follow" name="robots">
@@ -63,16 +64,10 @@
 <a href="/#apartments">Apartamenty</a>
 <a href="/pl/opinie/">Opinie</a>
 <a href="/pl/dla-firm/">Dla firm</a>
-<a href="/#faq">FAQ</a>
+<a href="/pl/blog/">Poradniki</a><a href="/#faq">FAQ</a>
 <a href="/pl/kontakt/">Kontakt</a>
-<a class="cta" href="/#availability-search">Sprawdź cenę i dostępność</a>
-<div class="lang-switch">
-<a class="active" aria-current="page" href="/pl/noclegi-walbrzych/">PL</a>
-<a href="/en/">EN</a>
-<a href="/de/">DE</a>
-<a href="/cz/">CZ</a>
-<a href="/ua/">UA</a>
-</div>
+<a class="cta" data-booking-apartment="gold" href="/?apartment=gold#availability-search">Sprawdź cenę i dostępność</a>
+<div aria-label="Dostępne wersje językowe tej strony" class="lang-switch" role="group" title="Dostępne wersje językowe tej strony"><a aria-current="page" class="active" href="/pl/noclegi-walbrzych/" hreflang="pl">PL</a></div>
 </nav>
 </div>
 </header>
@@ -87,7 +82,7 @@
 <h1>Noclegi w Wałbrzychu – apartament Gold dla maksymalnie 4 osób</h1>
 <p class="lead">W Wałbrzychu Adago Stay oferuje apartament Gold dla maksymalnie 4 osób. Osobna sypialnia, salon z aneksem kuchennym, Wi‑Fi i self check-in sprawdzają się podczas weekendu i pobytu służbowego.</p>
 <div class="hero-actions">
-<a class="premium-button" href="/#availability-search">Sprawdź cenę i dostępność</a>
+<a class="premium-button" data-booking-apartment="gold" href="/?apartment=gold#availability-search">Sprawdź cenę i dostępność</a>
 <a class="premium-button ghost" href="/pl/apartament/gold/">Zobacz apartament Gold</a>
 </div>
 <div class="hero-trust">
@@ -99,8 +94,8 @@
 </div>
 <aside class="hero-booking">
 <h2>Zapytaj o termin w Wałbrzychu</h2>
-<p>Podaj termin i liczbę gości. Rezerwacja odbywa się bezpośrednio przez zapytanie, telefon lub WhatsApp.</p>
-<form accept-charset="UTF-8" action="https://formsubmit.co/adagostay@gmail.com" data-alert-success="Dziękujemy! Odezwiemy się najszybciej, jak to możliwe." data-error-message="Nie udało się wysłać formularza automatycznie. Zadzwoń lub napisz na WhatsApp." data-form-type="contact" data-subject="Zapytanie – Wałbrzych" id="booking-form" method="POST">
+<p>Wybierz daty w kalendarzu Gold, aby sprawdzić cenę i zarezerwować online. Jeśli potrzebujesz pomocy, wyślij zapytanie lub skontaktuj się z gospodarzem.</p>
+<form accept-charset="UTF-8" action="https://formsubmit.co/adagostay@gmail.com" data-alert-success="Dziękujemy! Odezwiemy się najszybciej, jak to możliwe." data-error-message="Nie udało się wysłać formularza automatycznie. Zadzwoń lub napisz na WhatsApp." data-form-type="availability_inquiry" data-subject="Zapytanie – Wałbrzych" id="booking-form" method="POST"><input name="enquiry_type" type="hidden" value="availability_inquiry"/>
 <input name="_template" type="hidden" value="table">
 <input name="_subject" type="hidden" value="Zapytanie – Wałbrzych">
 <input name="_captcha" type="hidden" value="false">
@@ -285,7 +280,7 @@
 </article>
 </div>
 </div>
-</div>
+<div class="info-card" id="trip-directions"><h3>Dojazd z Gold do atrakcji</h3><ul><li><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Zamek+Ksi%C4%85%C5%BC%2C+Wa%C5%82brzych%2C+Polska&amp;origin=Bohater%C3%B3w+Getta+11%2F15%2C+58-304+Wa%C5%82brzych%2C+Polska&amp;travelmode=driving" rel="noopener noreferrer" target="_blank">Trasa do Zamku Książ</a></li></ul></div></div>
 </section>
 <section class="section reveal">
 <div class="container">
@@ -361,7 +356,7 @@
 </footer>
 <script defer src="/assets/js/micro-animations.js">
 </script>
-<script defer src="/assets/js/sticky-cta.js?v=20260829-3">
+<script defer="" src="/assets/js/sticky-cta.js?v=20261203-audit">
 </script>
 </body>
 </html>

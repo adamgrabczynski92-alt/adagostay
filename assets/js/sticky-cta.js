@@ -20,13 +20,15 @@
     ua: { text: 'Забронювати проживання', mobile: 'Забронювати проживання', href: '/ua/#availability-search' }
   };
   var cfg = labels[locale] || labels.pl;
+  var searchLink = document.querySelector('header nav a[href*="#availability-search"]');
+  var bookingHref = searchLink ? searchLink.getAttribute('href') : cfg.href;
 
   if (document.querySelector('.sticky-cta') || document.querySelector('.sticky-cta-bar')) return;
   var hasMobileCtaBar = !!document.querySelector('.mobile-cta-bar');
 
   var desktop = document.createElement('a');
   desktop.className = 'sticky-cta';
-  desktop.href = cfg.href;
+  desktop.href = bookingHref;
   desktop.setAttribute('aria-label', cfg.text);
   desktop.innerHTML = '<span class="sticky-cta__dot"></span><span>' + cfg.text + '</span>';
 
@@ -35,7 +37,7 @@
   if (!hasMobileCtaBar) {
     var mobile = document.createElement('a');
     mobile.className = 'sticky-cta-bar';
-    mobile.href = cfg.href;
+    mobile.href = bookingHref;
     mobile.setAttribute('aria-label', cfg.mobile);
     mobile.textContent = cfg.mobile;
     document.body.appendChild(mobile);

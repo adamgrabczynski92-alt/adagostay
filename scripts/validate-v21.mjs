@@ -7,6 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 async function walk(directory) {
   const result = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (['.git', 'node_modules'].includes(entry.name)) continue;
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) result.push(...await walk(full));
     else result.push(full);
@@ -18,6 +19,22 @@ function expect(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+function tags(html, name) {
+  return html.match(new RegExp('<' + name + '\\b[^>]*>', 'gi')) || [];
+}
+
+function attr(tag, name) {
+  return tag?.match(new RegExp(`\\s${name}=["']([^"']*)["']`, 'i'))?.[1] || '';
+}
+
+function hasAttr(tag, name) {
+  return new RegExp('\\s' + name + '(?=[\\s=>/])', 'i').test(tag || '');
+}
+
+function hasClass(tag, value) {
+  return attr(tag, 'class').split(/\s+/).includes(value);
+}
+
 const files = await walk(root);
 const htmlFiles = files.filter(file => file.endsWith('.html'));
 const documents = await Promise.all(htmlFiles.map(async file => ({ file, html: await readFile(file, 'utf8') })));
@@ -25,9 +42,14 @@ const content = documents.filter(item => item.html.includes('<footer class="foot
 
 expect(htmlFiles.length === 149, `Oczekiwano 149 HTML, znaleziono ${htmlFiles.length}`);
 expect(content.length === 110, `Oczekiwano 110 stron treści, znaleziono ${content.length}`);
-expect(content.every(item => item.html.includes('data-social="facebook" data-placement="footer"')), 'Nie każda stopka zawiera Facebook');
-expect(documents.filter(item => item.html.includes('data-social="facebook" data-placement="contact"')).length === 5, 'Niepoprawna liczba stron kontaktu z Facebookiem');
-expect(documents.filter(item => item.html.includes('class="success-box') && item.html.includes('role="status"')).length === 11, 'Niepoprawna liczba dostępnych formularzy');
+for (const {file, html} of content) {
+  expect(tags(html, 'a').some(a => attr(a, 'data-social') === 'facebook' && attr(a, 'data-placement') === 'footer'), 'Brak Facebooka w stopce: ' + file);
+}
+expect(content.filter(({html}) => tags(html, 'a').some(a => attr(a, 'data-social') === 'facebook' && attr(a, 'data-placement') === 'contact')).length === 5, 'Niepoprawna liczba stron kontaktu z Facebookiem');
+const enquiries = content.filter(({html}) => tags(html, 'form').some(f => hasAttr(f, 'data-form-type')));
+for (const {file, html} of enquiries) {
+  expect(tags(html, 'div').some(tag => hasClass(tag, 'success-box') && attr(tag, 'role') === 'status'), 'Brak dostępnego komunikatu po zapytaniu: ' + file);
+}
 expect(documents.filter(item => item.html.includes('System rezerwacji IdoBooking') || item.html.includes('IdoBooking reservation system') || item.html.includes('Reservierungssystem IdoBooking') || item.html.includes('Rezervační systém IdoBooking') || item.html.includes('Система бронювання IdoBooking')).length === 10, 'Niepoprawna liczba polityk IdoBooking');
 
 let jsonLdBlocks = 0;
@@ -122,9 +144,7 @@ for (const lang of ['pl', 'en', 'de', 'cz', 'ua']) {
     const html = await readFile(file, 'utf8');
     expect(html.includes(`?apartment=${apartment}#availability-search`), `Brak preselekcji ${apartment}: ${file}`);
     expect(!html.includes('href="/#availability-search"') || lang !== 'pl', `Pozostało ogólne CTA: ${file}`);
-    const decimal = lang === 'en' ? '.' : ',';
-    const expectedScore = { oaza: `9${decimal}3`, antracyt: `8${decimal}5`, gold: `9${decimal}2` }[apartment];
-    expect(html.includes(expectedScore), `Zmieniła się lub zniknęła ocena ${apartment}: ${file}`);
+    expect(/href=["'](?:https:\/\/www\.google\.com\/maps\?|\/(?:[a-z]{2}\/)?(?:opinie|reviews|bewertungen|recenze|vidhuky)\/)/i.test(html), 'Brak odnośnika do źródła lub zasad opinii: ' + file);
     if (apartment === 'gold' && lang !== 'pl') {
       const unsupportedParking = /Free parking|Kostenloser Parkplatz|Parkování zdarma|Безкоштовне паркування|free parking|kostenloser Parkplatz|parkování zdarma|безкоштовне паркування/i;
       expect(!unsupportedParking.test(html), `Niepotwierdzony parking Gold pozostał w ${file}`);
@@ -135,8 +155,7 @@ for (const lang of ['pl', 'en', 'de', 'cz', 'ua']) {
 expect(apartmentPages === 15, 'Niepoprawna liczba stron apartamentów');
 
 const homepage = await readFile(path.join(root, 'index.html'), 'utf8');
-expect(homepage.includes('9,6 Booking'), 'Ocena Booking 9,6 na stronie głównej miała pozostać bez zmian');
-expect(homepage.includes('<strong>Apartamenty w Szczawnie-Zdroju i Wałbrzychu.</strong>'), 'Brak lokalnej frazy przy H1');
+expect(/<h1\b[^>]*>[\s\S]*?Szczawnie-Zdroju[\s\S]*?Wałbrzychu[\s\S]*?<\/h1>/i.test(homepage), 'Główny H1 powinien wskazywać obie lokalizacje');
 expect(!homepage.includes('Zaufanie przed decyzją'), 'Pozostała powtórzona sekcja opinii na stronie głównej');
 
 const directBooking = [
@@ -148,40 +167,84 @@ const directBooking = [
 ];
 for (const [relative, languageToken] of directBooking) {
   const html = await readFile(path.join(root, relative), 'utf8');
-  const match = html.match(/<a[^>]*data-idobooking-direct[^>]*href="([^"]+)"[^>]*>/);
-  expect(match && match[1].includes(languageToken), `Brak poprawnego bezpośredniego IdoBooking: ${relative}`);
+  const bookingForm = tags(html, 'form').find(tag => hasClass(tag, 'idobooking-quick-form'));
+  const entry = 'https://client60336.idobooking.com/book-now/booking/defaultchoice/currency/0' + languageToken;
+  expect(attr(bookingForm, 'action') === entry, 'Niewłaściwa strona lub język rezerwacji: ' + relative);
+  const fallback = html.match(/<div\b[^>]*\sdata-booking-fallback\b[^>]*>([\s\S]*?)<\/div>/)?.[1] || '';
+  const fallbackLinks = tags(fallback, 'a').map(link => attr(link, 'href'));
+  expect(fallbackLinks.some(href => href.split('?')[0] === entry) && fallbackLinks.some(href => href.startsWith('tel:')), 'Brak kalendarza i telefonu dla gościa bez JavaScript: ' + relative);
+  for (const [apartment, objectId] of Object.entries({oaza: '10', antracyt: '11', gold: '12'})) {
+    expect(tags(html, 'option').some(option => attr(option, 'value') === apartment && attr(option, 'data-object-id') === objectId), 'Błędny identyfikator IdoBooking ' + apartment + ': ' + relative);
+  }
+  expect(!tags(html, 'iframe').some(frame => hasClass(frame, 'idobooking-engine-frame')), 'Zamiast cen gość może zobaczyć blokadę ramki: ' + relative);
+  expect(!/9[.,]6\s*(?:<[^>]+>\s*)*Booking\b/i.test(html), 'Nieudokumentowana zbiorcza ocena Booking: ' + relative);
 }
-
 const splitForms = [
-  ['index.html', 'home-main'],
-  ['pl/apartament/oaza/index.html', 'apt-oaza'],
-  ['pl/apartament/antracyt/index.html', 'apt-antracyt'],
-  ['pl/apartament/gold/index.html', 'apt-gold']
+  'index.html', 'en/index.html', 'de/index.html', 'cz/index.html', 'ua/index.html',
+  ...['oaza', 'antracyt', 'gold'].map(slug => 'pl/apartament/' + slug + '/index.html')
 ];
-expect(content.every(item => !item.html.includes('name="contact"')), 'Pozostało niejednoznaczne pole Telefon lub e-mail');
-for (const [relative, prefix] of splitForms) {
-  const html = await readFile(path.join(root, relative), 'utf8');
-  expect(new RegExp(`id="${prefix}-email"[^>]*name="email"[^>]*required`).test(html), `Brak wymaganego e-maila: ${relative}`);
-  expect(new RegExp(`id="${prefix}-phone"[^>]*name="phone"[^>]*type="tel"`).test(html), `Brak opcjonalnego telefonu: ${relative}`);
+const businessForms = ['pl/dla-firm', 'en/for-companies', 'de/fuer-firmen', 'cz/pro-firmy', 'ua/dlia-kompanii'];
+const siteForms = new Map(
+  content.map(({file, html}) => [path.relative(root, file).split(path.sep).join('/'), [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/gi)].map(match => match[0])])
+);
+function getForm(relative, type) {
+  const form = siteForms.get(relative)?.find(block => attr(tags(block, 'form')[0], 'data-form-type') === type);
+  expect(form, 'Brak formularza ' + type + ': ' + relative);
+  const fields = tags(form, 'input');
+  const email = fields.find(input => attr(input, 'name') === 'email');
+  const phone = fields.find(input => attr(input, 'name') === 'phone');
+  expect(attr(email, 'type') === 'email' && hasAttr(email, 'required'), 'Brak wymaganego e-maila: ' + relative);
+  if (phone) expect(attr(phone, 'type') === 'tel' && !hasAttr(phone, 'required'), 'Nieprawidłowe opcjonalne pole telefonu: ' + relative);
+  expect(!fields.some(input => attr(input, 'name') === 'contact'), 'Niejednoznaczne pole kontaktu: ' + relative);
+  return form;
+}
+for (const relative of splitForms) {
+  const form = getForm(relative, 'availability_inquiry');
+  for (const name of ['check_in', 'check_out']) {
+    const date = tags(form, 'input').find(input => attr(input, 'name') === name);
+    expect(attr(date, 'type') === 'date' && hasAttr(date, 'required'), 'Brak daty zapytania ' + name + ': ' + relative);
+  }
+  expect(tags(form, 'input').some(input => attr(input, 'type') === 'tel'), 'Brak telefonu przy zapytaniu o pobyt: ' + relative);
+}
+for (const [relative] of directBooking) {
+  const general = getForm(relative, 'general_question');
+  expect(!tags(general, 'input').some(input => attr(input, 'type') === 'date' && hasAttr(input, 'required')), 'Pytanie ogólne nie wymaga dat: ' + relative);
+  expect(tags(general, 'textarea').some(field => attr(field, 'name') === 'message' && hasAttr(field, 'required')), 'Brak wiadomości w pytaniu ogólnym: ' + relative);
+}
+for (const directory of businessForms) {
+  const form = getForm(directory + '/index.html', 'business_quote');
+  const guests = tags(form, 'input').find(input => attr(input, 'name') === 'party_size');
+  expect(attr(guests, 'type') === 'number' && attr(guests, 'min') === '1', 'Niepoprawna liczba osób w zapytaniu firmowym: ' + directory);
 }
 
 const styledDocuments = documents.filter(item => item.html.includes('/assets/css/'));
 const scriptedDocuments = documents.filter(item => item.html.includes('/assets/js/site.js'));
-expect(styledDocuments.every(item => item.html.includes('/assets/css/style.min.css?v=20260906-21') && !item.html.includes('/assets/css/style.css?')), 'Niespójny plik lub token CSS V21');
-expect(scriptedDocuments.every(item => item.html.includes('/assets/js/site.js?v=20260912-23')), 'Niespójny token site.js V23');
-for (const relative of ['index.html', 'en/index.html', 'de/index.html', 'cz/index.html', 'ua/index.html']) {
-  const html = await readFile(path.join(root, relative), 'utf8');
-  expect(html.includes('/assets/js/idobooking-widget.js?v=20260912-23'), `Niespójny token widgetu V23: ${relative}`);
+function assertVersionedAsset(pages, asset, tagName, attribute) {
+  const versions = new Set();
+  for (const {html, file} of pages) {
+    const references = tags(html, tagName).map(tag => attr(tag, attribute)).filter(value => value.split('?')[0] === asset);
+    expect(references.length === 1, 'Niepoprawna liczba odwołań do ' + asset + ': ' + file);
+    const version = new URL(references[0], 'https://adagostay.pl').searchParams.get('v');
+    expect(version, 'Brak wersji zasobu ' + asset + ': ' + file);
+    versions.add(version);
+  }
+  expect(versions.size === 1, 'Niespójna wersja zasobu ' + asset);
 }
+assertVersionedAsset(styledDocuments, '/assets/css/style.min.css', 'link', 'href');
+assertVersionedAsset(scriptedDocuments, '/assets/js/site.js', 'script', 'src');
+const widgetDocuments = directBooking.map(([relative]) => documents.find(({file}) => file === path.join(root, relative)));
+assertVersionedAsset(widgetDocuments, '/assets/js/idobooking-widget.js', 'script', 'src');
 await access(path.join(root, 'assets/css/style.min.css'));
 
-const policyDates = [
-  '6 września 2026 r.', '6 September 2026.', '6. September 2026.', '6. září 2026.', '6 вересня 2026 року.'
-];
-for (const lang of ['pl', 'en', 'de', 'cz', 'ua']) {
+const privacyDates = {
+  pl: '6 września 2026 r.', en: '6 September 2026.', de: '6. September 2026.',
+  cz: '6. září 2026.', ua: '6 вересня 2026 року.'
+};
+for (const [lang, originalDate] of Object.entries(privacyDates)) {
   for (const policy of ['polityka-prywatnosci', 'polityka-cookies']) {
     const html = await readFile(path.join(root, lang, policy, 'index.html'), 'utf8');
-    expect(policyDates.some(date => html.includes(date)), `Brak aktualnej daty: ${lang}/${policy}`);
+    const datedPolicy = tags(html, 'time').some(tag => /^\d{4}-\d{2}-\d{2}$/.test(attr(tag, 'datetime')));
+    expect(datedPolicy || (policy === 'polityka-prywatnosci' && html.includes(originalDate)), 'Brak daty aktualizacji: ' + lang + '/' + policy);
   }
 }
 
@@ -209,15 +272,10 @@ expect(!siteJs.includes('alert('), 'Pozostały alerty blokujące w formularzach'
 expect(siteJs.includes("domains: ['adagostay.pl', 'client60336.idobooking.com', 'engine60336.idobooking.com']"), 'Brak konfiguracji międzydomenowej GA4');
 expect(siteJs.includes("adagoTrack('click_facebook'"), 'Brak pomiaru kliknięć Facebooka');
 expect(siteJs.includes("encodeURIComponent(message)"), 'Brak bezpiecznego kodowania wiadomości WhatsApp');
-expect(bookingJs.includes("['oaza', 'Oaza — Szczawno-Zdrój', '10']"), 'Brak mapowania Oazy');
-expect(bookingJs.includes("['antracyt', 'Antracyt — Szczawno-Zdrój', '11']"), 'Brak mapowania Antracytu');
-expect(bookingJs.includes("['gold', 'Gold — Wałbrzych', '12']"), 'Brak mapowania Gold');
-expect(bookingJs.includes("booking_mode: 'top_level'"), 'Brak pomiaru rezerwacji w pełnym oknie');
-expect(bookingJs.includes("booking_mode: 'embedded'"), 'Brak pomiaru osadzonej rezerwacji');
-expect(bookingJs.includes("document.querySelectorAll('[data-idobooking-direct]')"), 'Brak synchronizacji bezpośrednich linków IdoBooking');
-expect(bookingJs.includes('var minimumStayNights = 2;'), 'Brak minimalnego pobytu 2 noce w wyszukiwarce');
-expect(bookingJs.includes('departure.value >= addDays(arrival.value, minimumStayNights)'), 'Brak walidacji minimalnego pobytu w wyszukiwarce');
-expect(siteJs.includes('const ADAGO_MINIMUM_STAY_NIGHTS = 2;'), 'Brak minimalnego pobytu 2 noce w formularzach');
+expect(bookingJs.includes("booking_mode: 'top_level'") && bookingJs.includes('window.location.assign('), 'Wyszukiwarka musi przejść do pełnego systemu rezerwacji');
+expect(bookingJs.includes('setCustomValidity(') && bookingJs.includes('form.reportValidity()'), 'Brak walidacji liczby gości przed otwarciem oferty');
+expect(bookingJs.includes('departure.min = nextDay('), 'Wyszukiwarka musi umożliwiać pobyt na jedną noc');
+expect(/ADAGO_MINIMUM_STAY_NIGHTS\s*=\s*1\b/.test(siteJs), 'Formularz powinien umożliwiać zapytanie o jedną noc');
 expect(siteJs.includes("window.gtag('consent', 'update'"), 'Brak aktualizacji zgody po ponownej akceptacji analityki');
 expect(reviewsJs.includes('userPaused'), 'Brak trwałej pauzy opinii');
 

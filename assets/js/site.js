@@ -17,6 +17,29 @@ const ADAGO_GA_ID = 'G-CR12PM6B8M';
 const ADAGO_CONSENT_KEY = 'adago_analytics_consent_v1';
 const ADAGO_MINIMUM_STAY_NIGHTS = 1;
 
+function adagoLoadWebVitals() {
+  const script = document.createElement('script');
+  script.src = '/assets/js/vendor/web-vitals-5.1.0.iife.js';
+  script.async = true;
+  script.addEventListener('load', () => {
+    const metrics = window.webVitals;
+    if (!metrics) return;
+    function report(metric) {
+      if (window.__adagoAnalyticsConsent !== 'granted') return;
+      adagoTrack('web_vital', {
+        metric_name: metric.name,
+        metric_value: metric.value,
+        metric_rating: metric.rating,
+        metric_id: metric.id
+      });
+    }
+    metrics.onLCP(report);
+    metrics.onINP(report);
+    metrics.onCLS(report);
+  });
+  document.head.appendChild(script);
+}
+
 function adagoLoadAnalytics() {
   if (window.__adagoAnalyticsLoaded) {
     if (typeof window.gtag === 'function') {
@@ -30,6 +53,7 @@ function adagoLoadAnalytics() {
     return;
   }
   window.__adagoAnalyticsLoaded = true;
+  adagoLoadWebVitals();
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   window.gtag('consent', 'default', {
@@ -170,11 +194,11 @@ function adagoLanguage() {
 }
 
 const adagoMessages = {
-  pl: { required: 'Uzupełnij wymagane pola.', dates: 'Data wyjazdu musi być późniejsza niż data przyjazdu.', guests: 'Apartament Antracyt jest przeznaczony dla maksymalnie 2 osób.', error: 'Nie udało się wysłać formularza automatycznie. Zadzwoń lub napisz do nas na WhatsApp.', success: 'Dziękujemy. Odezwiemy się możliwie szybko.' },
-  en: { required: 'Please complete the required fields.', dates: 'Check-out must be after check-in.', guests: 'Antracyt Apartment accommodates a maximum of 2 guests.', error: 'The form could not be sent automatically. Please call or contact us on WhatsApp.', success: 'Thank you. We will reply as soon as possible.' },
-  de: { required: 'Bitte füllen Sie die Pflichtfelder aus.', dates: 'Das Abreisedatum muss nach dem Anreisedatum liegen.', guests: 'Das Apartment Antracyt ist für maximal 2 Gäste geeignet.', error: 'Das Formular konnte nicht automatisch gesendet werden. Bitte rufen Sie an oder schreiben Sie uns über WhatsApp.', success: 'Vielen Dank. Wir melden uns so bald wie möglich.' },
-  cs: { required: 'Vyplňte prosím povinná pole.', dates: 'Datum odjezdu musí být po datu příjezdu.', guests: 'Apartmán Antracyt je určen maximálně pro 2 hosty.', error: 'Formulář se nepodařilo automaticky odeslat. Zavolejte nám nebo napište přes WhatsApp.', success: 'Děkujeme. Ozveme se co nejdříve.' },
-  uk: { required: 'Будь ласка, заповніть обов’язкові поля.', dates: 'Дата виїзду має бути пізнішою за дату заїзду.', guests: 'Апартаменти Antracyt розраховані максимум на 2 гостей.', error: 'Не вдалося автоматично надіслати форму. Зателефонуйте або напишіть нам у WhatsApp.', success: 'Дякуємо. Ми відповімо якнайшвидше.' }
+  pl: { required: 'Uzupełnij wymagane pola.', dates: 'Data wyjazdu musi być późniejsza niż data przyjazdu.', guests: 'Antracyt mieści 2 osoby. Dla tej grupy wybierz Oazę lub Gold albo zmień liczbę gości.', error: 'Nie udało się wysłać formularza automatycznie. Zadzwoń lub napisz do nas na WhatsApp.', success: 'Dziękujemy. Odezwiemy się możliwie szybko.' },
+  en: { required: 'Please complete the required fields.', dates: 'Check-out must be after check-in.', guests: 'Antracyt sleeps 2. Choose Oaza or Gold for this group, or change the number of guests.', error: 'The form could not be sent automatically. Please call or contact us on WhatsApp.', success: 'Thank you. We will reply as soon as possible.' },
+  de: { required: 'Bitte füllen Sie die Pflichtfelder aus.', dates: 'Das Abreisedatum muss nach dem Anreisedatum liegen.', guests: 'Antracyt bietet Platz für 2 Gäste. Wählen Sie für diese Gruppe Oaza oder Gold oder ändern Sie die Gästezahl.', error: 'Das Formular konnte nicht automatisch gesendet werden. Bitte rufen Sie an oder schreiben Sie uns über WhatsApp.', success: 'Vielen Dank. Wir melden uns so bald wie möglich.' },
+  cs: { required: 'Vyplňte prosím povinná pole.', dates: 'Datum odjezdu musí být po datu příjezdu.', guests: 'Antracyt je pro 2 hosty. Pro tuto skupinu vyberte Oazu nebo Gold, případně upravte počet hostů.', error: 'Formulář se nepodařilo automaticky odeslat. Zavolejte nám nebo napište přes WhatsApp.', success: 'Děkujeme. Ozveme se co nejdříve.' },
+  uk: { required: 'Будь ласка, заповніть обов’язкові поля.', dates: 'Дата виїзду має бути пізнішою за дату заїзду.', guests: 'Antracyt вміщує 2 гостей. Для цієї групи оберіть Oaza або Gold чи змініть кількість гостей.', error: 'Не вдалося автоматично надіслати форму. Зателефонуйте або напишіть нам у WhatsApp.', success: 'Дякуємо. Ми відповімо якнайшвидше.' }
 };
 
 const adagoWhatsAppMessages = {
@@ -245,46 +269,55 @@ function localISODate(date) {
   return d.toISOString().slice(0, 10);
 }
 
-function numericGuestValue(option) {
-  const raw = option?.value || option?.textContent || '';
-  const match = String(raw).match(/\d+/);
-  return match ? Number(match[0]) : 0;
-}
-
-function apartmentGuestLimit(form) {
-  const explicit = Number(form.dataset.maxGuests || 0);
-  if (explicit) return explicit;
-  const apartment = form.querySelector('select[name="apartment"], select[data-original-name="apartment"]');
-  const hiddenApartment = form.querySelector('input[type="hidden"][name="apartment"]');
-  const value = String(hiddenApartment?.value || apartment?.value || apartment?.selectedOptions?.[0]?.textContent || '').toLowerCase();
-  return value.includes('antracyt') ? 2 : 4;
-}
-
-function refreshCustomSelect(select) {
-  const wrapper = select.closest('.custom-select');
-  if (wrapper && typeof wrapper.adagoRefresh === 'function') wrapper.adagoRefresh();
-}
-
-function applyGuestLimit(form) {
-  const guests = form.querySelector('select[name="guests"], select[data-original-name="guests"]');
+function updateEnquiryCapacity(form) {
+  const guests = form.elements.namedItem('guests');
   if (!guests) return;
-  const limit = apartmentGuestLimit(form);
-  let selectedValue = numericGuestValue(guests.selectedOptions?.[0]);
-  Array.from(guests.options).forEach(option => {
-    const number = numericGuestValue(option);
-    const overLimit = number > limit;
-    option.disabled = overLimit;
-    option.hidden = overLimit;
-  });
-  if (selectedValue > limit) {
-    const fallback = Array.from(guests.options).find(option => numericGuestValue(option) === limit && !option.disabled)
-      || Array.from(guests.options).find(option => !option.disabled && option.value);
-    if (fallback) {
-      guests.value = fallback.value;
-      guests.selectedIndex = Array.from(guests.options).indexOf(fallback);
-    }
+  const apartment = form.elements.namedItem('apartment')?.value || '';
+  const limited = Number(form.dataset.maxGuests) === 2 || apartment.toLowerCase().includes('antracyt');
+  const message = limited && Number(guests.value) > 2 ? adagoMessages[adagoLanguage()].guests : '';
+  guests.setCustomValidity(message);
+  let hint = form.querySelector('[data-capacity-hint]');
+  if (!hint && message) {
+    hint = document.createElement('p');
+    hint.dataset.capacityHint = '';
+    hint.className = 'lead-capacity-hint';
+    hint.id = guests.id + '-capacity';
+    hint.setAttribute('role', 'status');
+    guests.after(hint);
+    guests.setAttribute('aria-describedby', hint.id);
   }
-  refreshCustomSelect(guests);
+  if (hint) {
+    hint.textContent = message;
+    hint.hidden = !message;
+  }
+}
+
+function syncAvailabilityEnquiry(form, selection) {
+  if (!form || !selection) return;
+  const input = form.elements;
+  const apartment = input.namedItem('apartment');
+  const slug = String(selection.apartment || '').toLowerCase();
+  const option = Array.from(apartment.options).find(item =>
+    slug ? item.value.toLowerCase().startsWith(slug) : !item.value
+  );
+  if (option) apartment.value = option.value;
+  input.namedItem('check_in').value = selection.arrival || '';
+  input.namedItem('check_out').value = selection.departure || '';
+  input.namedItem('guests').value = String(selection.guests || 2);
+  form.adagoSyncDates?.();
+  updateEnquiryCapacity(form);
+}
+
+function initSearchEnquirySync() {
+  const form = document.querySelector('.lead-enquiry form[data-form-type="availability_inquiry"]');
+  if (!form) return;
+  const syncFromSearch = () => {
+    const quick = document.querySelector('.idobooking-quick-form');
+    if (!quick) return;
+    syncAvailabilityEnquiry(form, Object.fromEntries(new FormData(quick)));
+  };
+  document.addEventListener('adago:booking-selection', event => syncAvailabilityEnquiry(form, event.detail));
+  window.setTimeout(syncFromSearch, 0);
 }
 
 function initDateRules(form) {
@@ -321,13 +354,6 @@ function validateDates(form) {
   return checkOut.value >= localISODate(minimumCheckout);
 }
 
-function validateGuestLimit(form) {
-  const hidden = form.querySelector('input[type="hidden"][name="guests"]');
-  const guests = form.querySelector('select[name="guests"], select[data-original-name="guests"]');
-  const value = Number(String(hidden?.value || guests?.value || '').match(/\d+/)?.[0] || 0);
-  return !value || value <= apartmentGuestLimit(form);
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   adagoInitConsent();
   adagoInitWhatsAppLinks();
@@ -343,10 +369,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactForms = Array.from(document.querySelectorAll('form[data-form-type]'));
   contactForms.forEach(form => {
     initDateRules(form);
-    applyGuestLimit(form);
-    const apartment = form.querySelector('select[name="apartment"]');
-    apartment?.addEventListener('change', () => applyGuestLimit(form));
+    updateEnquiryCapacity(form);
+    form.elements.namedItem('apartment')?.addEventListener('change', () => updateEnquiryCapacity(form));
+    form.elements.namedItem('guests')?.addEventListener('change', () => updateEnquiryCapacity(form));
   });
+  initSearchEnquirySync();
 
   document.querySelectorAll('a[href^="https://wa.me"], a[href*="whatsapp"]').forEach(link => link.addEventListener('click', () => adagoTrack('click_whatsapp', {
     page_path: location.pathname,
@@ -363,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (location.pathname.includes('/apartament/')) adagoTrack('view_apartment', { path: location.pathname });
 
   contactForms.forEach(form => {
-    const successBox = form.parentElement?.querySelector('.success-box') || form.querySelector('.success-box');
+    const successBox = form.querySelector('.success-box');
     const errorBox = adagoFormError(form);
     if (successBox) {
       successBox.setAttribute('role', 'status');
@@ -391,6 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (form.getAttribute('aria-busy') === 'true') return;
       const lang = adagoLanguage();
       const msg = adagoMessages[lang] || adagoMessages.pl;
       const submit = form.querySelector('button[type="submit"]');
@@ -401,11 +429,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (!validateDates(form)) {
         showError(msg.dates, form.querySelector('input[name="check_out"]'));
-        return;
-      }
-      if (!validateGuestLimit(form)) {
-        showError(msg.guests, form.querySelector('select[name="guests"], select[data-original-name="guests"]'));
-        applyGuestLimit(form);
         return;
       }
       const formData = new FormData(form);
@@ -425,13 +448,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         let data = {};
         try { data = await res.json(); } catch (e) {}
-        if (!res.ok) throw new Error(data.message || 'Form error');
+        if (!res.ok || data.success !== true && data.success !== 'true') throw new Error(data.message || 'Form error');
         const formType = form.dataset.formType || 'contact';
         adagoTrack('form_submit', { form_type: formType });
         adagoTrack('generate_lead', { form_type: formType });
         form.reset();
         form.querySelectorAll('select').forEach(sel => sel.dispatchEvent(new Event('change', { bubbles: true })));
-        applyGuestLimit(form);
+        updateEnquiryCapacity(form);
         form.adagoSyncDates?.();
         if (successBox) {
           if (!successBox.textContent.trim()) successBox.textContent = form.dataset.alertSuccess || msg.success;
