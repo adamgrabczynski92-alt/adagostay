@@ -233,21 +233,17 @@ function transformApartmentSchema(schema, language, apartment, pageUrl) {
   lodging.petsAllowed = false;
   lodging.smokingAllowed = false;
   lodging.tourBookingPage = `${homepages[language].url}?apartment=${apartment}#availability-search`;
-  if (apartment === 'oaza' || apartment === 'gold') lodging.numberOfBedrooms = 1;
-  else delete lodging.numberOfBedrooms;
+  if (apartment === 'oaza') {
+    lodging.numberOfRooms = 1;
+    lodging.numberOfBedrooms = 0;
+  } else if (apartment === 'gold') {
+    lodging.numberOfRooms = 2;
+    lodging.numberOfBedrooms = 1;
+  } else {
+    delete lodging.numberOfBedrooms;
+  }
   delete lodging.provider;
 
-  if (apartment === 'gold' && language !== 'pl') {
-    const selfCheckIn = {
-      en: 'Self check-in', de: 'Self Check-in', cs: 'Self check-in', uk: 'Self check-in'
-    }[language];
-    lodging.amenityFeature = (lodging.amenityFeature || []).map(feature => {
-      if (/parking|parkplatz|parkování|паркування/i.test(feature.name || '')) {
-        return { ...feature, name: selfCheckIn };
-      }
-      return feature;
-    });
-  }
   return schema;
 }
 
@@ -313,16 +309,6 @@ for (const file of htmlFiles) {
     if (language === 'pl') {
       html = html.replace(/<section class="ultra-section light">\s*<div class="container ultra-proof-grid">[\s\S]*?<\/section>\s*(<section class="guest-reviews-section)/, '$1');
     }
-
-    if (language !== 'pl') {
-      const parkingLabels = {
-        en: '<span class="tag">Free parking</span>',
-        de: '<span class="tag">Kostenloser Parkplatz</span>',
-        cs: '<span class="tag">Parkování zdarma</span>',
-        uk: '<span class="tag">Безкоштовне паркування</span>'
-      };
-      html = html.replace(/(<article class="card apartment-card apartment-gold-card">[\s\S]*?<\/article>)/, card => card.replace(parkingLabels[language], ''));
-    }
   }
 
   for (const prefix of ['home-main', 'apt-oaza', 'apt-antracyt', 'apt-gold']) {
@@ -339,16 +325,6 @@ for (const file of htmlFiles) {
     const pageUrl = `https://adagostay.pl/${apartmentMatch[1]}/apartament/${apartment}/`;
     html = replaceJsonLd(html, schema => transformApartmentSchema(schema, language, apartment, pageUrl));
     apartmentSchemas += 1;
-
-    if (apartment === 'gold' && language !== 'pl') {
-      const labels = {
-        en: ['<span class="tag">Free parking</span>', 'Self check-in and free parking'],
-        de: ['<span class="tag">Kostenloser Parkplatz</span>', 'Self Check-in und kostenloser Parkplatz'],
-        cs: ['<span class="tag">Parkování zdarma</span>', 'Self check-in a parkování zdarma'],
-        uk: ['<span class="tag">Безкоштовне паркування</span>', 'Self check-in і безкоштовне паркування']
-      }[language];
-      html = html.replace(labels[0], '').replaceAll(labels[1], language === 'de' ? 'Self Check-in' : 'Self check-in');
-    }
   }
 
   if (/"@type"\s*:\s*"LodgingBusiness"/.test(html)) {

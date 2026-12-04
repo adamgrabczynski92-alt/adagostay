@@ -360,9 +360,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.querySelector('.mobile-toggle');
   const nav = document.querySelector('.nav');
   if (toggle && nav) {
-    toggle.addEventListener('click', () => {
-      const isOpen = nav.classList.toggle('open');
+    function setMenuOpen(isOpen) {
+      nav.classList.toggle('open', isOpen);
       toggle.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    toggle.addEventListener('click', () => setMenuOpen(!nav.classList.contains('open')));
+
+    nav.addEventListener('click', event => {
+      if (!nav.classList.contains('open') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href]');
+      if (!link || link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+
+      setMenuOpen(false);
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !nav.classList.contains('open')) return;
+      if (event.target !== toggle && !nav.contains(event.target)) return;
+      setMenuOpen(false);
+      toggle.focus();
     });
   }
 

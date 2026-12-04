@@ -40,8 +40,8 @@ const htmlFiles = files.filter(file => file.endsWith('.html'));
 const documents = await Promise.all(htmlFiles.map(async file => ({ file, html: await readFile(file, 'utf8') })));
 const content = documents.filter(item => item.html.includes('<footer class="footer">'));
 
-expect(htmlFiles.length === 149, `Oczekiwano 149 HTML, znaleziono ${htmlFiles.length}`);
-expect(content.length === 110, `Oczekiwano 110 stron treści, znaleziono ${content.length}`);
+expect(htmlFiles.length === 150, `Oczekiwano 150 HTML, znaleziono ${htmlFiles.length}`);
+expect(content.length === 111, `Oczekiwano 111 stron treści, znaleziono ${content.length}`);
 for (const {file, html} of content) {
   expect(tags(html, 'a').some(a => attr(a, 'data-social') === 'facebook' && attr(a, 'data-placement') === 'footer'), 'Brak Facebooka w stopce: ' + file);
 }
@@ -146,8 +146,8 @@ for (const lang of ['pl', 'en', 'de', 'cz', 'ua']) {
     expect(!html.includes('href="/#availability-search"') || lang !== 'pl', `Pozostało ogólne CTA: ${file}`);
     expect(/href=["'](?:https:\/\/www\.google\.com\/maps\?|\/(?:[a-z]{2}\/)?(?:opinie|reviews|bewertungen|recenze|vidhuky)\/)/i.test(html), 'Brak odnośnika do źródła lub zasad opinii: ' + file);
     if (apartment === 'gold' && lang !== 'pl') {
-      const unsupportedParking = /Free parking|Kostenloser Parkplatz|Parkování zdarma|Безкоштовне паркування|free parking|kostenloser Parkplatz|parkování zdarma|безкоштовне паркування/i;
-      expect(!unsupportedParking.test(html), `Niepotwierdzony parking Gold pozostał w ${file}`);
+      const unsupportedFreeParking = /free parking|kostenloser Parkplatz|parkování zdarma|безкоштовне паркування/i;
+      expect(!unsupportedFreeParking.test(html), `Niepotwierdzona informacja o bezpłatnym parkingu Gold w ${file}`);
     }
     apartmentPages += 1;
   }
@@ -173,11 +173,23 @@ for (const [relative, languageToken] of directBooking) {
   const fallback = html.match(/<div\b[^>]*\sdata-booking-fallback\b[^>]*>([\s\S]*?)<\/div>/)?.[1] || '';
   const fallbackLinks = tags(fallback, 'a').map(link => attr(link, 'href'));
   expect(fallbackLinks.some(href => href.split('?')[0] === entry) && fallbackLinks.some(href => href.startsWith('tel:')), 'Brak kalendarza i telefonu dla gościa bez JavaScript: ' + relative);
-  for (const [apartment, objectId] of Object.entries({oaza: '10', antracyt: '11', gold: '12'})) {
-    expect(tags(html, 'option').some(option => attr(option, 'value') === apartment && attr(option, 'data-object-id') === objectId), 'Błędny identyfikator IdoBooking ' + apartment + ': ' + relative);
+  for (const [apartment, objectId, city, capacity] of [
+    ['oaza', '10', 'szczawno-zdroj', '4'], ['antracyt', '11', 'szczawno-zdroj', '2'], ['gold', '12', 'walbrzych', '4']
+  ]) {
+    const option = tags(html, 'option').find(tag => attr(tag, 'data-object-id') === objectId);
+    expect(attr(option, 'value') === apartment && attr(option, 'data-city') === city && attr(option, 'data-capacity') === capacity, 'Błędne przypisanie apartamentu: ' + apartment + ' w ' + relative);
+    expect(tags(html, 'article').some(card => attr(card, 'data-apartment') === apartment && attr(card, 'data-city') === city), 'Brak karty apartamentu w lokalizacji: ' + apartment + ' w ' + relative);
+  }
+  for (const [city, locationId] of [['szczawno-zdroj', '1'], ['walbrzych', '2']]) {
+    expect(tags(html, 'option').some(option => attr(option, 'value') === city && attr(option, 'data-location-id') === locationId), 'Błędna lokalizacja IdoBooking: ' + city + ' w ' + relative);
   }
   expect(!tags(html, 'iframe').some(frame => hasClass(frame, 'idobooking-engine-frame')), 'Zamiast cen gość może zobaczyć blokadę ramki: ' + relative);
   expect(!/9[.,]6\s*(?:<[^>]+>\s*)*Booking\b/i.test(html), 'Nieudokumentowana zbiorcza ocena Booking: ' + relative);
+}
+for (const city of ['szczawno-zdroj', 'walbrzych']) {
+  const landing = await readFile(path.join(root, 'pl/noclegi-' + city, 'index.html'), 'utf8');
+  const calendarLinks = tags(landing, 'a').map(link => attr(link, 'href')).filter(href => href.endsWith('#availability-search'));
+  expect(calendarLinks.length > 0 && calendarLinks.every(href => href === '/?city=' + city + '#availability-search'), 'Kalendarz musi zachować miasto: ' + city);
 }
 const splitForms = [
   'index.html', 'en/index.html', 'de/index.html', 'cz/index.html', 'ua/index.html',
