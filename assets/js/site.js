@@ -401,10 +401,14 @@ document.addEventListener('DOMContentLoaded', () => {
     placement: link.dataset.placement || 'unknown',
     apartment: adagoApartmentFromPath() || 'unspecified'
   })));
-  document.querySelectorAll('[data-social="facebook"]').forEach(link => link.addEventListener('click', () => adagoTrack('click_facebook', {
-    page_path: location.pathname,
-    placement: link.dataset.placement || 'unknown'
-  })));
+  const socialEvents = { facebook: 'click_facebook', instagram: 'click_instagram', tiktok: 'click_tiktok' };
+  document.querySelectorAll('a[data-social]').forEach(link => {
+    const eventName = socialEvents[link.dataset.social];
+    if (eventName) link.addEventListener('click', () => adagoTrack(eventName, {
+      page_path: location.pathname,
+      placement: link.dataset.placement || 'unknown'
+    }));
+  });
   document.querySelectorAll('a[href^="tel:"]').forEach(link => link.addEventListener('click', () => adagoTrack('click_phone', { href: link.getAttribute('href') || '' })));
   document.querySelectorAll('a[href^="mailto:"]').forEach(link => link.addEventListener('click', () => adagoTrack('click_email', { href: link.getAttribute('href') || '' })));
   document.querySelectorAll('a[href*="#availability-search"], a[href*="#booking-widget"], a[href*="idobooking.com/book-now"]').forEach(link => link.addEventListener('click', () => adagoTrack('booking_cta_click', { link_url: link.href, page_path: location.pathname })));

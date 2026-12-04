@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeAssetRevisions } from './asset-revisions.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourcePath = path.join(root, 'assets/css/style.css');
@@ -76,6 +77,7 @@ for (let index = 0; index < output.length; index += 1) {
 if (depth !== 0) throw new Error('Niezrównoważone nawiasy klamrowe CSS');
 
 await writeFile(outputPath, output.trim() + '\n');
+await writeAssetRevisions(root);
 console.log(JSON.stringify({
   sourceBytes: Buffer.byteLength(source),
   minifiedBytes: Buffer.byteLength(output),

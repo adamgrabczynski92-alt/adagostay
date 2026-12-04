@@ -1,5 +1,6 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { socialProfiles } from './social-profiles.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -91,7 +92,7 @@ function organization() {
     }],
     sameAs: [
       'https://www.google.com/maps?cid=9439642969662825551',
-      'https://www.facebook.com/AdagoStayApartamenty'
+      ...Object.values(socialProfiles)
     ]
   };
 }
@@ -233,7 +234,7 @@ function transformApartmentSchema(schema, language, apartment, pageUrl) {
   lodging.petsAllowed = false;
   lodging.smokingAllowed = false;
   lodging.tourBookingPage = `${homepages[language].url}?apartment=${apartment}#availability-search`;
-  if (apartment === 'oaza') {
+  if (apartment === 'oaza' || apartment === 'antracyt') {
     lodging.numberOfRooms = 1;
     lodging.numberOfBedrooms = 0;
   } else if (apartment === 'gold') {
@@ -241,6 +242,9 @@ function transformApartmentSchema(schema, language, apartment, pageUrl) {
     lodging.numberOfBedrooms = 1;
   } else {
     delete lodging.numberOfBedrooms;
+  }
+  if (apartment === 'antracyt') {
+    lodging.floorSize = { '@type': 'QuantitativeValue', value: 25, unitCode: 'MTK' };
   }
   delete lodging.provider;
 

@@ -24,7 +24,29 @@
   var bookingHref = searchLink ? searchLink.getAttribute('href') : cfg.href;
 
   if (document.querySelector('.sticky-cta') || document.querySelector('.sticky-cta-bar')) return;
-  var hasMobileCtaBar = !!document.querySelector('.mobile-cta-bar');
+  var mobileCtaBar = document.querySelector('.mobile-cta-bar');
+  var homeActions = document.querySelector('.conversion-home-actions');
+
+  if (homeActions && mobileCtaBar && mobileCtaBar.hasAttribute('data-after-home-actions')) {
+    var header = document.querySelector('header.header');
+    var scheduled = false;
+    function updateHomeBar() {
+      scheduled = false;
+      var headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      mobileCtaBar.hidden = homeActions.getBoundingClientRect().bottom > headerBottom;
+    }
+    function scheduleHomeBar() {
+      if (!scheduled) {
+        scheduled = true;
+        window.requestAnimationFrame(updateHomeBar);
+      }
+    }
+    updateHomeBar();
+    window.addEventListener('scroll', scheduleHomeBar, { passive: true });
+    window.addEventListener('resize', scheduleHomeBar);
+    window.addEventListener('pageshow', scheduleHomeBar);
+    window.addEventListener('load', scheduleHomeBar);
+  }
 
   var desktop = document.createElement('a');
   desktop.className = 'sticky-cta';
@@ -34,7 +56,7 @@
 
   document.body.appendChild(desktop);
 
-  if (!hasMobileCtaBar) {
+  if (!mobileCtaBar) {
     var mobile = document.createElement('a');
     mobile.className = 'sticky-cta-bar';
     mobile.href = bookingHref;

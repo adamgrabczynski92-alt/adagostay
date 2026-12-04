@@ -91,7 +91,7 @@ const bookingJs = await readFile(path.join(root, 'assets/js/idobooking-widget.js
 const reviewsJs = await readFile(path.join(root, 'assets/js/reviews-carousel.js'), 'utf8');
 expect(!siteJs.includes('alert('), 'Pozostały alerty blokujące w formularzach');
 expect(siteJs.includes("domains: ['adagostay.pl', 'client60336.idobooking.com', 'engine60336.idobooking.com']"), 'Brak konfiguracji międzydomenowej GA4');
-expect(siteJs.includes("adagoTrack('click_facebook'"), 'Brak pomiaru kliknięć Facebooka');
+expect(siteJs.includes("'click_facebook'") && siteJs.includes('adagoTrack(eventName,'), 'Brak pomiaru kliknięć Facebooka');
 expect(siteJs.includes("encodeURIComponent(message)"), 'Brak bezpiecznego kodowania wiadomości WhatsApp');
 expect(bookingJs.includes("['oaza', 'Oaza — Szczawno-Zdrój', '10']"), 'Brak mapowania Oazy');
 expect(bookingJs.includes("['antracyt', 'Antracyt — Szczawno-Zdrój', '11']"), 'Brak mapowania Antracytu');

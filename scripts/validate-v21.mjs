@@ -1,6 +1,8 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { revisionedPath } from './asset-revisions.mjs';
+import { socialProfiles } from './social-profiles.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -43,7 +45,13 @@ const content = documents.filter(item => item.html.includes('<footer class="foot
 expect(htmlFiles.length === 150, `Oczekiwano 150 HTML, znaleziono ${htmlFiles.length}`);
 expect(content.length === 111, `Oczekiwano 111 stron treści, znaleziono ${content.length}`);
 for (const {file, html} of content) {
-  expect(tags(html, 'a').some(a => attr(a, 'data-social') === 'facebook' && attr(a, 'data-placement') === 'footer'), 'Brak Facebooka w stopce: ' + file);
+  for (const [name, url] of Object.entries(socialProfiles)) {
+    const matches = tags(html, 'a').filter(a => attr(a, 'data-social') === name.toLowerCase() && attr(a, 'data-placement') === 'footer' && attr(a, 'href') === url);
+    expect(matches.length === 1, 'Niepoprawny profil ' + name + ' w stopce: ' + file);
+    if (file.endsWith(path.join('kontakt', 'index.html'))) {
+      expect(tags(html, 'a').some(a => attr(a, 'data-placement') === 'contact' && attr(a, 'href') === url), 'Brak profilu w kontakcie: ' + name);
+    }
+  }
 }
 expect(content.filter(({html}) => tags(html, 'a').some(a => attr(a, 'data-social') === 'facebook' && attr(a, 'data-placement') === 'contact')).length === 5, 'Niepoprawna liczba stron kontaktu z Facebookiem');
 const enquiries = content.filter(({html}) => tags(html, 'form').some(f => hasAttr(f, 'data-form-type')));
@@ -81,7 +89,7 @@ for (const { file, html } of documents) {
         expect(node['@id'] === 'https://adagostay.pl/#organization', `Niestabilne @id Organization: ${file}`);
         expect(node.legalName === 'Adam Grabczyński Adago Apartamenty' && node.taxID === '6922479250', `Niepełna identyfikacja firmy: ${file}`);
         expect(node.brand?.['@id'] === 'https://adagostay.pl/#brand', `Brak spójnej marki: ${file}`);
-        expect(Array.isArray(node.sameAs) && node.sameAs.includes('https://www.facebook.com/AdagoStayApartamenty'), `Brak Facebooka w Organization: ${file}`);
+        expect(Array.isArray(node.sameAs) && Object.values(socialProfiles).every(url => node.sameAs.includes(url)), `Brak profili społecznościowych w Organization: ${file}`);
         expect(!node.sameAs.includes('https://wa.me/48786207695') && node.contactPoint?.[0]?.url === 'https://wa.me/48786207695', `WhatsApp powinien być ContactPoint: ${file}`);
         normalizedOrganizations += 1;
       }
@@ -230,7 +238,7 @@ for (const directory of businessForms) {
 }
 
 const styledDocuments = documents.filter(item => item.html.includes('/assets/css/'));
-const scriptedDocuments = documents.filter(item => item.html.includes('/assets/js/site.js'));
+const scriptedDocuments = styledDocuments;
 function assertVersionedAsset(pages, asset, tagName, attribute) {
   const versions = new Set();
   for (const {html, file} of pages) {
@@ -242,8 +250,18 @@ function assertVersionedAsset(pages, asset, tagName, attribute) {
   }
   expect(versions.size === 1, 'Niespójna wersja zasobu ' + asset);
 }
-assertVersionedAsset(styledDocuments, '/assets/css/style.min.css', 'link', 'href');
-assertVersionedAsset(scriptedDocuments, '/assets/js/site.js', 'script', 'src');
+for (const [pages, source, tag, attribute] of [
+  [styledDocuments, '/assets/css/style.min.css', 'link', 'href'],
+  [scriptedDocuments, '/assets/js/site.js', 'script', 'src'],
+  [content, '/assets/js/sticky-cta.js', 'script', 'src']
+]) {
+  const revision = await revisionedPath(root, source);
+  const published = await readFile(path.join(root, revision));
+  expect(published.equals(await readFile(path.join(root, source))), 'Niezgodna zawartość: ' + revision);
+  for (const {file, html} of pages) {
+    expect(tags(html, tag).filter(el => attr(el, attribute) === revision).length === 1, 'Brak aktualnego zasobu ' + revision + ': ' + file);
+  }
+}
 const widgetDocuments = directBooking.map(([relative]) => documents.find(({file}) => file === path.join(root, relative)));
 assertVersionedAsset(widgetDocuments, '/assets/js/idobooking-widget.js', 'script', 'src');
 await access(path.join(root, 'assets/css/style.min.css'));
@@ -282,7 +300,7 @@ const bookingJs = await readFile(path.join(root, 'assets/js/idobooking-widget.js
 const reviewsJs = await readFile(path.join(root, 'assets/js/reviews-carousel.js'), 'utf8');
 expect(!siteJs.includes('alert('), 'Pozostały alerty blokujące w formularzach');
 expect(siteJs.includes("domains: ['adagostay.pl', 'client60336.idobooking.com', 'engine60336.idobooking.com']"), 'Brak konfiguracji międzydomenowej GA4');
-expect(siteJs.includes("adagoTrack('click_facebook'"), 'Brak pomiaru kliknięć Facebooka');
+expect(Object.keys(socialProfiles).every(name => siteJs.includes("'click_" + name.toLowerCase() + "'")) && siteJs.includes('adagoTrack(eventName,'), 'Brak pomiaru kliknięć profili');
 expect(siteJs.includes("encodeURIComponent(message)"), 'Brak bezpiecznego kodowania wiadomości WhatsApp');
 expect(bookingJs.includes("booking_mode: 'top_level'") && bookingJs.includes('window.location.assign('), 'Wyszukiwarka musi przejść do pełnego systemu rezerwacji');
 expect(bookingJs.includes('setCustomValidity(') && bookingJs.includes('form.reportValidity()'), 'Brak walidacji liczby gości przed otwarciem oferty');
