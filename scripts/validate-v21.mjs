@@ -42,8 +42,36 @@ const htmlFiles = files.filter(file => file.endsWith('.html'));
 const documents = await Promise.all(htmlFiles.map(async file => ({ file, html: await readFile(file, 'utf8') })));
 const content = documents.filter(item => item.html.includes('<footer class="footer">'));
 
-expect(htmlFiles.length === 150, `Oczekiwano 150 HTML, znaleziono ${htmlFiles.length}`);
-expect(content.length === 111, `Oczekiwano 111 stron treści, znaleziono ${content.length}`);
+const blogEditions = { pl: 'pl', en: 'en', de: 'de', cs: 'cz', uk: 'ua' };
+const postPath = /^(?:pl|en|de|cz|ua)\/blog\/[^/]+\/index\.html$/;
+const posts = content.filter(({file}) => postPath.test(path.relative(root, file).split(path.sep).join('/')));
+expect(htmlFiles.length - posts.length === 101, 'Nieoczekiwana liczba plików HTML poza artykułami bloga');
+expect(content.length - posts.length === 62, 'Nieoczekiwana liczba stron treści poza artykułami bloga');
+
+const polishTopics = new Set(posts.filter(({file}) => file.startsWith(path.join(root, 'pl', 'blog') + path.sep))
+  .map(({file}) => '/pl/blog/' + path.basename(path.dirname(file)) + '/'));
+expect(polishTopics.size >= 19, 'Brakuje opublikowanych poradników w polskim spisie');
+for (const [language, directory] of Object.entries(blogEditions)) {
+  const base = '/' + directory + '/blog/';
+  const index = await readFile(path.join(root, directory, 'blog', 'index.html'), 'utf8');
+  const main = index.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)?.[0] || '';
+  const listed = tags(main, 'a').map(a => attr(a, 'href')).filter(href => href.startsWith(base) && href !== base);
+  const pages = posts.filter(({file}) => file.startsWith(path.join(root, directory, 'blog') + path.sep));
+  const listedSet = new Set(listed);
+  expect(pages.length === polishTopics.size && listed.length === pages.length && listedSet.size === pages.length, 'Nierówny lub powielony spis poradników: ' + language);
+  const topics = new Set();
+  for (const {file, html} of pages) {
+    expect(listedSet.has(base + path.basename(path.dirname(file)) + '/'), 'Poradnika nie ma w spisie: ' + file);
+    const alternates = tags(html, 'link').filter(t => attr(t, 'rel') === 'alternate' && attr(t, 'hreflang'));
+    for (const lang of Object.keys(blogEditions)) {
+      expect(alternates.filter(t => attr(t, 'hreflang') === lang).length === 1, 'Brak jednoznacznego tłumaczenia ' + lang + ': ' + file);
+    }
+    const pl = alternates.find(t => attr(t, 'hreflang') === 'pl');
+    const topic = new URL(attr(pl, 'href')).pathname;
+    expect(polishTopics.has(topic) && !topics.has(topic), 'Nieprawidłowe powiązanie poradnika z polskim tematem: ' + file);
+    topics.add(topic);
+  }
+}
 for (const {file, html} of content) {
   const header = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '';
   const headerLinks = tags(header, 'a').filter(a => attr(a, 'data-placement') === 'header');
