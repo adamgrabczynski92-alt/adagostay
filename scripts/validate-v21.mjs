@@ -45,7 +45,11 @@ const content = documents.filter(item => item.html.includes('<footer class="foot
 expect(htmlFiles.length === 150, `Oczekiwano 150 HTML, znaleziono ${htmlFiles.length}`);
 expect(content.length === 111, `Oczekiwano 111 stron treści, znaleziono ${content.length}`);
 for (const {file, html} of content) {
+  const header = html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '';
+  const headerLinks = tags(header, 'a').filter(a => attr(a, 'data-placement') === 'header');
+  expect(headerLinks.length === Object.keys(socialProfiles).length, 'Niepoprawna liczba profili w nagłówku: ' + file);
   for (const [name, url] of Object.entries(socialProfiles)) {
+    expect(headerLinks.some(a => attr(a, 'href') === url && attr(a, 'aria-label') === name && attr(a, 'data-social') === name.toLowerCase()), 'Niepoprawny profil ' + name + ' w nagłówku: ' + file);
     const matches = tags(html, 'a').filter(a => attr(a, 'data-social') === name.toLowerCase() && attr(a, 'data-placement') === 'footer' && attr(a, 'href') === url);
     expect(matches.length === 1, 'Niepoprawny profil ' + name + ' w stopce: ' + file);
     if (file.endsWith(path.join('kontakt', 'index.html'))) {

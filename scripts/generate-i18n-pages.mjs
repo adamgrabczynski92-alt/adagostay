@@ -4,7 +4,7 @@ import path from 'node:path';
 const root = path.resolve(new URL('..', import.meta.url).pathname);
 const google = 'https://www.google.com/maps?cid=9439642969662825551';
 const whatsapp = 'https://wa.me/48786207695';
-import { socialLinks } from './social-profiles.mjs';
+import { headerTools, socialLinks } from './social-profiles.mjs';
 
 const routes = {
   pl: { home: '/', business: '/pl/dla-firm/', reviews: '/pl/opinie/' },
@@ -119,7 +119,8 @@ function switcher(kind, active) {
 
 function header(c, kind) {
   const r = routes[c.lang];
-  return `<header class="header"><div class="container"><a aria-label="Adago Stay" class="logo" href="${r.home}"><img alt="Adago Stay logo" decoding="async" height="90" src="/assets/img/logo.svg" width="320"></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Menu" class="mobile-toggle">☰</button><nav class="nav" id="site-nav"><a href="${r.home}">${c.home}</a><a href="${r.home}#apartments">${c.apartments}</a><a href="${r.reviews}">${c.reviewsNav}</a><a href="${r.business}">${c.businessNav}</a><a href="${r.home}#faq">${c.faq}</a><a href="/${c.dir}/kontakt/">${c.contact}</a><a class="cta" href="${r.home}#availability-search">${c.cta}</a><div class="lang-switch">${switcher(kind, c.lang)}</div></nav></div></header>`;
+  const secondary = headerTools(`<div class="lang-switch">${switcher(kind, c.lang)}</div>`, c.lang);
+  return `<header class="header"><div class="container"><a aria-label="Adago Stay" class="logo" href="${r.home}"><img alt="Adago Stay logo" decoding="async" height="90" src="/assets/img/logo.svg" width="320"></a><button aria-controls="site-nav" aria-expanded="false" aria-label="Menu" class="mobile-toggle">☰</button><nav class="nav" id="site-nav"><a href="${r.home}">${c.home}</a><a href="${r.home}#apartments">${c.apartments}</a><a href="${r.reviews}">${c.reviewsNav}</a><a href="${r.business}">${c.businessNav}</a><a href="${r.home}#faq">${c.faq}</a><a href="/${c.dir}/kontakt/">${c.contact}</a><a class="cta" href="${r.home}#availability-search">${c.cta}</a>${secondary}</nav></div></header>`;
 }
 
 function footer(c) {
