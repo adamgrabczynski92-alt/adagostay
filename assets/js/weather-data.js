@@ -1,13 +1,10 @@
 /* Locationforecast data © MET Norway, CC BY 4.0. Hourly values grouped by Polish calendar day. */
 (() => {
   'use strict';
-  const cities = {'szczawno-zdroj': [50.803, 16.253], walbrzych: [50.772, 16.271]};
+  const cities = new Set(['szczawno-zdroj', 'walbrzych']);
   const formatter = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'});
   const hourMs = 3600000;
-  const refreshMs = 3 * hourMs;
   const pending = new Map();
-  const memory = new Map();
-  const retryAfter = new Map();
 
   function localDateHour(time) {
     const values = Object.fromEntries(formatter.formatToParts(time).map(({type,value}) => [type,value]));
@@ -61,34 +58,24 @@
   }
 
   async function loadCity(city) {
-    const key = 'adago-weather-12-' + city;
-    let cache = memory.get(city);
-    if (!cache) { try {cache = JSON.parse(localStorage.getItem(key));} catch (_) {} }
-    if (cache && Array.isArray(cache.rows) && Date.now() >= cache.fetched && Date.now() < Math.max(cache.fetched+refreshMs,cache.validUntil || 0)) {
-      try { return group(cache); } catch (_) {}
-    }
-    if (Date.now() < (retryAfter.get(city) || 0)) throw Error('Forecast temporarily unavailable');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 9000);
     try {
-      const [lat,lon] = cities[city];
-      const url = new URL('https://api.met.no/weatherapi/locationforecast/2.0/complete');
-      url.search = new URLSearchParams({lat,lon});
-      const response = await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'origin'});
-      if (!response.ok) {
-        if (response.status === 429 || response.status === 403) retryAfter.set(city,Date.now()+refreshMs);
-        throw Error('Forecast HTTP ' + response.status);
-      }
-      const record = {...readRows(await response.json()), fetched: Date.now(), validUntil: Date.parse(response.headers.get('Expires')) || 0};
-      const result = group(record);
-      memory.set(city,record);
-      try {localStorage.setItem(key,JSON.stringify(record));} catch (_) {}
-      return result;
+      const response = await fetch('/api/weather/' + city, {
+        signal: controller.signal,
+        mode: 'same-origin',
+        credentials: 'omit',
+        cache: 'no-store',
+        redirect: 'error',
+        referrerPolicy: 'no-referrer'
+      });
+      if (!response.ok) throw Error('Forecast HTTP ' + response.status);
+      return group(readRows(await response.json()));
     } finally {clearTimeout(timeout);}
   }
 
   function load(city) {
-    if (!Object.hasOwn(cities,city)) return Promise.reject(Error('Unknown forecast city'));
+    if (!cities.has(city)) return Promise.reject(Error('Unknown forecast city'));
     if (!pending.has(city)) pending.set(city,loadCity(city).finally(() => pending.delete(city)));
     return pending.get(city);
   }
