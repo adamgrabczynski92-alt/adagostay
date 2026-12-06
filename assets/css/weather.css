@@ -1,0 +1,43 @@
+.adago-weather{--wx-ink:#212c2a;--wx-pine:#253e38;--wx-muted:#595e55;--wx-gold:#866a41;--wx-line:#dedacf;box-sizing:border-box;padding:clamp(28px,5vw,70px) 0;color:var(--wx-ink);background:#f6f3ed;font-family:Inter,Arial,sans-serif}
+.adago-weather *, .adago-weather *::before,.adago-weather *::after{box-sizing:border-box}
+.adago-weather .wx-shell{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);width:min(1120px,calc(100% - 48px));margin:auto;isolation:isolate;border:1px solid var(--wx-line);border-radius:20px;overflow:hidden;background:#fffcf6;box-shadow:0 12px 35px rgba(62,47,26,.06)}
+.adago-weather .wx-body{min-width:0;padding:clamp(24px,3.4vw,48px)}
+.adago-weather .wx-kicker,.adago-weather .wx-idea-label{display:flex;align-items:center;gap:10px;margin:0;color:#78613c;font-size:.71rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;line-height:1.55}
+.adago-weather .wx-kicker::before{content:"";width:26px;height:2px;background:#a58250}
+.adago-weather .wx-title{margin:8px 0 24px;color:var(--wx-ink);font:400 clamp(1.95rem,3.1vw,3.2rem)/1.07 Georgia,'Times New Roman',serif;letter-spacing:-.043em;text-wrap:balance}
+.adago-weather .wx-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.adago-weather .wx-day{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;min-height:110px;padding:12px 13px;border:1px solid var(--wx-line);border-radius:10px;background:#fffdf9;color:var(--wx-ink);font-family:inherit;text-align:start;cursor:pointer}
+.adago-weather .wx-day:hover{border-color:var(--wx-gold)}
+.adago-weather .wx-day[aria-pressed="true"]{color:#fff;background:var(--wx-pine);border-color:var(--wx-pine)}
+.adago-weather .wx-day-head{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;justify-content:space-between;font-size:.84rem;line-height:1.25}
+.adago-weather .wx-date,.adago-weather .wx-kind,.adago-weather .wx-minimum{color:var(--wx-muted)}
+.adago-weather .wx-day[aria-pressed="true"] :is(.wx-date,.wx-kind,.wx-minimum){color:#e2e8de}
+.adago-weather .wx-date{font-size:.72rem;white-space:nowrap}
+.adago-weather .wx-measure{display:flex;align-items:center;gap:5px;white-space:nowrap;line-height:1}
+.adago-weather .wx-measure svg{width:24px;height:24px;flex:none;color:#946d35;margin-right:2px}
+.adago-weather .wx-day[aria-pressed="true"] svg{color:#e9c78e}
+.adago-weather .wx-maximum{font-size:clamp(1.1rem,1.65vw,1.65rem);font-weight:600;letter-spacing:-.045em}
+.adago-weather .wx-minimum{font-size:.8rem}
+.adago-weather .wx-kind{font-size:.77rem;line-height:1.25;overflow-wrap:anywhere}
+.adago-weather .wx-idea:not(:empty){border-top:1px solid var(--wx-line);margin-top:20px;padding-top:17px}
+.adago-weather .wx-idea-title{margin:4px 0 5px;color:var(--wx-ink);font:400 clamp(1.4rem,2.1vw,1.9rem)/1.13 Georgia,'Times New Roman',serif;letter-spacing:-.025em}
+.adago-weather .wx-idea-copy{margin:0;color:#4f554d;font-size:.94rem;line-height:1.5;max-width:58ch}
+.adago-weather .wx-links{display:flex;flex-wrap:wrap;column-gap:20px;row-gap:2px;margin:6px 0 0}
+.adago-weather a,.adago-weather button.wx-retry{color:#31473e;text-decoration:underline;text-underline-offset:3px}
+.adago-weather .wx-link{display:inline-flex;align-items:center;min-height:36px;font-size:.86rem;font-weight:650}
+.adago-weather .wx-link::after{content:"";width:6px;height:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin:1px 3px 0 7px;text-decoration:none}
+.adago-weather :is(button,a):focus-visible{outline:3px solid #bb8846;outline-offset:2px}
+.adago-weather .wx-status,.adago-weather .wx-footer{font-size:.71rem;line-height:1.55;color:var(--wx-muted);margin:0}
+.adago-weather .wx-status:not(:empty){margin-top:12px}
+.adago-weather .wx-status>span,.adago-weather .wx-status>a,.adago-weather .wx-status>button{display:inline-block;margin-right:12px}
+.adago-weather .wx-footer{margin:4px 0 0}
+.adago-weather .wx-retry{padding:3px 0;background:none;border:0;cursor:pointer;font:inherit}
+.adago-weather .wx-photo{position:relative;min-width:0;min-height:100%;margin:0;overflow:hidden;background:#34443d}
+.adago-weather .wx-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% center;display:block}
+.adago-weather[data-weather-city="walbrzych"] .wx-photo img{object-position:53% center}
+.adago-weather .wx-photo figcaption{position:absolute;bottom:0;left:0;right:0;display:block;margin:0;padding:46px 22px 16px;background:linear-gradient(transparent,rgba(10,20,19,.84));color:#fff;font-size:.71rem;line-height:1.55}
+.adago-weather .wx-photo figcaption a{color:inherit}
+.adago-weather .wx-photo figcaption strong{display:block;color:white;font:400 1.35rem/1.2 Georgia,'Times New Roman',serif;margin:0 0 4px}
+@media(max-width:850px) and (min-width:681px){.adago-weather .wx-shell{grid-template-columns:minmax(0,1.65fr) minmax(0,.8fr)}.adago-weather .wx-body{padding:24px}.adago-weather .wx-day{padding:10px 8px}}
+@media(max-width:680px){.adago-weather{padding:24px 0}.adago-weather .wx-shell{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr);border-radius:16px}.adago-weather .wx-body{padding:22px 17px 17px}.adago-weather .wx-photo{height:clamp(112px,28vw,170px);min-height:0}.adago-weather .wx-photo img{object-position:50% 49%}.adago-weather .wx-photo figcaption{padding:22px 15px 8px;font-size:.63rem}.adago-weather .wx-photo figcaption strong{font-size:1.02rem;margin-bottom:1px}.adago-weather .wx-title{font-size:2rem;margin:6px 0 16px}.adago-weather .wx-days{gap:5px}.adago-weather .wx-day{padding:9px 7px;gap:7px;min-height:98px}.adago-weather .wx-day-head{display:grid;justify-content:start;gap:2px}.adago-weather .wx-kind{font-size:.7rem}.adago-weather .wx-measure{gap:3px}.adago-weather .wx-measure svg{width:19px;height:19px}.adago-weather .wx-idea:not(:empty){margin-top:14px;padding-top:13px}.adago-weather .wx-idea-copy{font-size:.88rem}.adago-weather .wx-status:not(:empty){margin-top:6px}.adago-weather .wx-links{column-gap:15px}}
+@media(max-width:360px){.adago-weather .wx-body{padding:17px 11px 14px}.adago-weather .wx-day{padding:7px 5px}.adago-weather .wx-maximum{font-size:1rem}.adago-weather .wx-minimum{font-size:.69rem}.adago-weather .wx-measure svg{width:16px;height:16px}.adago-weather .wx-title{font-size:1.85rem}}
